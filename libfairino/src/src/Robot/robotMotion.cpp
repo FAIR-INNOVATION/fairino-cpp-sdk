@@ -777,10 +777,6 @@ errno_t FRRobot::SetWeaveOffsetRT(DescPose offset)
         return g_sock_com_err;
     }
 
-    int errcode = 0;
-
-    const int BUFFER_SIZE = 1024 * 4;
-
     char paramStr[128] = "";
     sprintf(paramStr, "%f,%f,%f,%f,%f,%f", offset.tran.x, offset.tran.y, offset.tran.z, offset.rpy.rx, offset.rpy.ry, offset.rpy.rz);
 
@@ -788,6 +784,7 @@ errno_t FRRobot::SetWeaveOffsetRT(DescPose offset)
     FRAME frame(cmdFrameCnt, 1368, cmdStr);
     string sendFrame = PackFrame(frame);
 
+    const int BUFFER_SIZE = 1024 * 4;
     memset(g_sendbuf, 0, BUFFER_SIZE * sizeof(char));
     strcpy(g_sendbuf, sendFrame.c_str());
 
@@ -810,10 +807,6 @@ errno_t FRRobot::SetCartOffsetRT(int mode, DescPose offset)
     {
         return g_sock_com_err;
     }
-
-    int errcode = 0;
-
-    const int BUFFER_SIZE = 1024 * 4;
 
     char paramStr[128] = "";
     sprintf(paramStr, "%d,%f,%f,%f,%f,%f,%f", mode, offset.tran.x, offset.tran.y, offset.tran.z, offset.rpy.rx, offset.rpy.ry, offset.rpy.rz);

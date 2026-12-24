@@ -16,6 +16,7 @@
 #include <list>
 #include <vector>
 #include <memory>
+#include <mutex>
 
 class FRTCPClientBase;
 class FRUDPClientBase;
@@ -5144,9 +5145,9 @@ public:
 	errno_t SetUserLEDColor(bool r, bool g, bool b);
 
 	/**
-	 * @brief Configure the robot's CNDE real-time status feedback
+	 * @brief Configure Robot CNDE Status Feedback
 	 * @param [in] states List of configurable states
-	 * @param [in] period Status feedback period (ms)
+	 * @param [in] period Status feedback period (4-1000ms), default 8ms
 	 * @return Error code
 	 */
 	errno_t SetRobotRealtimeStateConfig(std::vector<RobotState> states, int period);
@@ -5166,8 +5167,8 @@ public:
 	errno_t DeleteRobotRealtimeState(RobotState state);
 
 	/**
-	 * @brief Set the CNDE status feedback period
-	 * @param [in] period Configurable status feedback period (4-1000 ms)
+	 * @brief Set CNDE Status Feedback Period
+	 * @param [in] period Configurable status feedback period (4-1000 ms), default 8ms
 	 * @return Error code
 	 */
 	errno_t SetRobotRealtimeStatePeriod(int period);
@@ -5728,6 +5729,106 @@ public:
 	 */
 	errno_t GetAxleLuaEnableDevice(std::vector<int>& forceSensorEnable, std::vector<int>& gripperEnable, std::vector<int>& IODeviceEnable, std::vector<int>& decHandEnable, std::vector<int>& suckerEnable);
 
+	/**
+	 * @brief Set polishing tool enable state
+	 * @param [in] state 0-disabled; 1-enabled
+	 * @return error code
+	 */
+	errno_t PolishingDeviceEnable(int state);
+
+	/**
+	 * @brief Clear polishing tool error
+	 * @return error code
+	 */
+	errno_t PolishingClearError();
+
+	/**
+	 * @brief Reset torque sensor of polishing tool
+	 * @return error code
+	 */
+	errno_t PolishingTorqueSensorReset();
+
+	/**
+	 * @brief Set polishing tool target velocity
+	 * @param [in] vel Target velocity (transparent transmission, unit defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t PolishingSetTargetVelocity(int vel);
+
+	/**
+	 * @brief Set polishing tool target contact torque
+	 * @param [in] torque Target polishing contact torque (transparent transmission, unit defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t PolishingSetTargetTorque(int torque);
+
+	/**
+	 * @brief Set polishing tool target extension
+	 * @param [in] pos Target position (transparent transmission, unit defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t PolishingSetTargetPosition(int pos);
+
+	/**
+	 * @brief Set polishing tool operation mode
+	 * @param [in] mode Operation mode (transparent transmission, value definition defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t PolishingSetOperationMode(int mode);
+
+	/**
+	 * @brief Set polishing tool target contact force
+	 * @param [in] value Target contact force (transparent transmission, unit defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t PolishingSetTargetTouchForce(int value);
+
+	/**
+	 * @brief Set polishing tool transition time to reach target contact force
+	 * @param [in] value Time (transparent transmission, unit defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t PolishingSetTargetTouchTime(int value);
+
+	/**
+	 * @brief Set polishing tool workpiece weight
+	 * @param [in] value Workpiece weight (transparent transmission, unit defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t PolishingSetWorkPieceWeight(int value);
+
+	/**
+	 * @brief Set current polishing tool type
+	 * @param [in] polishType Polishing head type: 101-Saiweide; 102-Daru DFC; 103-Shuneng EFC; 104-Fairino EFC-200
+	 * @return error code
+	 */
+	errno_t SetPolishType(int polishType);
+
+	/**
+	 * @brief Set polishing tool position limit
+	 * @param [in] minPos Minimum position limit (transparent transmission, unit defined by polishing tool)
+	 * @param [in] maxPos Maximum position limit (transparent transmission, unit defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t SetPolishPosLimit(int minPos, int maxPos);
+
+	/**
+	 * @brief Set polishing tool velocity limit
+	 * @param [in] velLmt Velocity limit (transparent transmission, unit defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t SetPolishVelLimit(int velLmt);
+
+	/**
+	 * @brief Get real-time status feedback of polishing tool
+	 * @param [out] polishType Current active type: 101-Saiweide, 102-Daru DFC, 103-Shuneng EFC, 104-Fairino EFC-200
+	 * @param [out] errorCode Polishing head error code: 0-no error, others-polishing head error
+	 * @param [out] actualTorque Feedback polishing torque (int16, unit defined by polishing tool)
+	 * @param [out] actualPos Feedback polishing position (double, unit defined by polishing tool)
+	 * @return error code
+	 */
+	errno_t GetPolishingState(int& polishType, int& errorCode, int& actualTorque, double& actualPos);
+
 
 	/**
 	 *@brief  Robot interface class destructor
@@ -5795,6 +5896,8 @@ private:
 	std::shared_ptr <FRCNDEClient> cndeClient;
 	std::shared_ptr<FRTCPClientBase> cmdClient;
 	std::shared_ptr<FRUDPClientBase> udpCmdClient;
+
+	std::shared_ptr<std::mutex> robotStateMutex;
 	bool TLSEnable = false;
 };
 

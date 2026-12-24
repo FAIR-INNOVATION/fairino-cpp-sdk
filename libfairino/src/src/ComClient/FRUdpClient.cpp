@@ -80,7 +80,7 @@ void FRUdpClient::RobotUDPCmdRecvThread()
 #else
 	socklen_t servoSize = sizeof(addrUDPServer);
 #endif
-	bool firstData = true;
+	//bool firstData = true;
 
 	char recvBuf[2048] = { 0 };
 
@@ -141,7 +141,7 @@ int FRUdpClient::SendFrame(string sendFrame)
 	}
 
 	int rtn = sendto(fd, sendFrame.c_str(), static_cast<int>(sendFrame.size()), 0, (sockaddr*)&addrUDPServer, sizeof(addrUDPServer));
-	if (rtn != sendFrame.length())
+	if (rtn != (int)sendFrame.length())
 	{
 		return 1;
 	}

@@ -280,11 +280,6 @@ int DTLSClient::Close()
 
 void DTLSClient::RobotUDPCmdRecvThread()
 {
-	int nRecvNum = 0;
-
-	bool firstData = true;
-
-	char recvBuf[2048] = { 0 };
 
 	while (runFlag)
 	{

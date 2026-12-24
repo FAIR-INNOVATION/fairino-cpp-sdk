@@ -46,7 +46,7 @@
     #include <unistd.h>
     #include <libgen.h>
 #endif
-#define SDK_RELEASE "SDK V2.4.2.0-robot v4.0.2"
+#define SDK_RELEASE "SDK V2.4.3.0-robot v4.0.3"
 
 #define ROBOT_CNDE_TCP_PORT 20005
 #define ROBOT_CMD_PORT 8080
@@ -91,7 +91,7 @@ FRRobot::FRRobot(bool _TLSEnable)
 #endif
 
     robot_state_pkg = std::make_shared<ROBOT_STATE_PKG>();
-    memset(robot_state_pkg.get(), 0, sizeof(ROBOT_STATE_PKG));
+    memset(static_cast<void*>(robot_state_pkg.get()), 0, sizeof(ROBOT_STATE_PKG));
     robot_instcmd_recv_exit = 0;
     robot_instcmd_send_exit = 0;
     robot_task_exit = 0;
@@ -107,7 +107,8 @@ FRRobot::FRRobot(bool _TLSEnable)
         udpCmdClient = std::make_shared<FRUdpClient>();
     }
 
-    cndeClient = std::make_shared<FRCNDEClient>(robot_state_pkg, &g_sock_com_err);
+    robotStateMutex = std::make_shared<std::mutex>();
+    cndeClient = std::make_shared<FRCNDEClient>(robot_state_pkg, &g_sock_com_err, robotStateMutex);
 }
 
 /**
@@ -128,7 +129,7 @@ void FRRobot::RobotInstCmdSendRoutineThread()
             {
                 if (cmdClient) sendbyte = cmdClient->Close();
                 g_sock_com_err = ERR_SOCKET_COM_FAILED;
-                memset(robot_state_pkg.get(), 0, sizeof(ROBOT_STATE_PKG));
+                memset(static_cast<void*>(robot_state_pkg.get()), 0, sizeof(ROBOT_STATE_PKG));
                 logger_error("cmd send %s error", g_sendbuf);
                 return;
             }
@@ -141,7 +142,7 @@ void FRRobot::RobotInstCmdSendRoutineThread()
     }
 
     g_sock_com_err = ERR_SOCKET_COM_FAILED;
-    memset(robot_state_pkg.get(), 0, sizeof(ROBOT_STATE_PKG));
+    memset(static_cast<void*>(robot_state_pkg.get()), 0, sizeof(ROBOT_STATE_PKG));
     
     return;
 }
@@ -183,7 +184,7 @@ void FRRobot::RobotInstCmdRecvRoutineThread()
 
     if (cmdClient) cmdClient->Close();
     g_sock_com_err = ERR_SOCKET_COM_FAILED;
-    memset(robot_state_pkg.get(), 0, sizeof(ROBOT_STATE_PKG));
+    memset(static_cast<void*>(robot_state_pkg.get()), 0, sizeof(ROBOT_STATE_PKG));
    
     return;
 }
@@ -224,7 +225,7 @@ void FRRobot::RobotTaskRoutineThread()
                     {
                         logger_error("the robot RobotTaskRoutineThread is error");
                         g_sock_com_err = ERR_SOCKET_COM_FAILED;
-                        memset(robot_state_pkg.get(), 0, sizeof(ROBOT_STATE_PKG));
+                        memset(static_cast<void*>(robot_state_pkg.get()), 0, sizeof(ROBOT_STATE_PKG));
                         s_check_cnt = 0;
                     }
                 }
@@ -360,7 +361,7 @@ errno_t FRRobot::CloseRPC()
     }
     
     g_sock_com_err = ERR_SOCKET_COM_FAILED;
-    memset(robot_state_pkg.get(), 0, sizeof(ROBOT_STATE_PKG));
+    memset(static_cast<void*>(robot_state_pkg.get()), 0, sizeof(ROBOT_STATE_PKG));
 
     return 0;
 }
@@ -378,7 +379,7 @@ errno_t FRRobot::GetSDKVersion(char *version)
     }
     int errcode = 0;
 
-    strncpy(version, SDK_RELEASE, strlen(SDK_RELEASE));
+    strncpy(version, SDK_RELEASE, strlen(SDK_RELEASE) + 1);
     return errcode;
 }
 
@@ -2301,6 +2302,7 @@ errno_t FRRobot::GetDI(int id, uint8_t block, uint8_t *result)
 
     logger_info("state com: %d", errcode);
     logger_info("return value is: %u", *result);
+    (void)block;
     return errcode;
 }
 
@@ -2339,6 +2341,7 @@ errno_t FRRobot::GetToolDI(int id, uint8_t block, uint8_t *result)
 
     logger_info("state com: %d", errcode);
     logger_info("return value is: %u", *result);
+    (void)block;
     return errcode;
 }
 
@@ -2507,6 +2510,7 @@ errno_t FRRobot::GetAI(int id, uint8_t block, float *result)
     {
         logger_info("return value %d is: %u", i, robot_state_pkg->cl_analog_input[i]);
     }
+    (void)block;
     return errcode;
 }
 
@@ -2536,6 +2540,8 @@ errno_t FRRobot::GetToolAI(int id, uint8_t block, float *result)
 
     logger_info("state com: %d", errcode);
     logger_info("return value is: %u", robot_state_pkg->tl_anglog_input);
+    (void)id;
+    (void)block;
     return errcode;
 }
 /**
@@ -4065,6 +4071,7 @@ errno_t FRRobot::GetActualJointPosDegree(uint8_t flag, JointPos *jPos)
 
     logger_info("state com: %d, return value is: %f-%f-%f-%f-%f-%f", errcode, robot_state_pkg->jt_cur_pos[0],robot_state_pkg->jt_cur_pos[1],robot_state_pkg->jt_cur_pos[2],
                 robot_state_pkg->jt_cur_pos[3],robot_state_pkg->jt_cur_pos[4],robot_state_pkg->jt_cur_pos[5]);
+    (void)flag;
     return errcode;
 }
 
@@ -4100,6 +4107,7 @@ errno_t FRRobot::GetActualJointSpeedsDegree(uint8_t flag, float speed[6])
     {
         logger_info("return value %d is: %f", i, robot_state_pkg->actual_qd[i]);
     }
+    (void)flag;
     return errcode;
 }
 
@@ -4135,6 +4143,7 @@ errno_t FRRobot::GetActualJointAccDegree(uint8_t flag, float acc[6])
     {
         logger_info("return value %d is: %f", i, robot_state_pkg->actual_qdd[i]);
     }
+    (void)flag;
     return errcode;
 }
 
@@ -4168,6 +4177,7 @@ errno_t FRRobot::GetTargetTCPCompositeSpeed(uint8_t flag, float *tcp_speed, floa
     {
         logger_info("return value %d is: %f", i, robot_state_pkg->target_TCP_CmpSpeed[i]);
     }
+    (void)flag;
     return errcode;
 }
 
@@ -4201,6 +4211,7 @@ errno_t FRRobot::GetActualTCPCompositeSpeed(uint8_t flag, float *tcp_speed, floa
     {
         logger_info("return value %d is: %f", i, robot_state_pkg->actual_TCP_CmpSpeed[i]);
     }
+    (void)flag;
     return errcode;
 }
 
@@ -4236,6 +4247,8 @@ errno_t FRRobot::GetTargetTCPSpeed(uint8_t flag, float speed[6])
     {
         logger_info("return value %d is: %f", i, robot_state_pkg->target_TCP_Speed[i]);
     }
+
+    (void)flag;
     return errcode;
 }
 
@@ -4271,6 +4284,7 @@ errno_t FRRobot::GetActualTCPSpeed(uint8_t flag, float speed[6])
     {
         logger_info("return value %d is: %f", i, robot_state_pkg->actual_TCP_Speed[i]);
     }
+    (void)flag;
     return errcode;
 }
 
@@ -4304,6 +4318,7 @@ errno_t FRRobot::GetActualTCPPose(uint8_t flag, DescPose *desc_pos)
 
     logger_info("state com: %d, return value is: %f-%f-%f-%f-%f-%f", errcode, robot_state_pkg->tl_cur_pos[0],robot_state_pkg->tl_cur_pos[1],robot_state_pkg->tl_cur_pos[2],
                 robot_state_pkg->tl_cur_pos[3],robot_state_pkg->tl_cur_pos[4],robot_state_pkg->tl_cur_pos[5]);
+    (void)flag;
     return errcode;
 }
 
@@ -4332,6 +4347,7 @@ errno_t FRRobot::GetActualTCPNum(uint8_t flag, int *id)
 
     logger_info("state com: %d", errcode);
     logger_info("return value is: %d", robot_state_pkg->tool);
+    (void)flag;
     return errcode;
 }
 
@@ -4360,6 +4376,7 @@ errno_t FRRobot::GetActualWObjNum(uint8_t flag, int *id)
 
     logger_info("state com: %d", errcode);
     logger_info("return value is: %d", robot_state_pkg->user);
+    (void)flag;
     return errcode;
 }
 
@@ -4393,6 +4410,7 @@ errno_t FRRobot::GetActualToolFlangePose(uint8_t flag, DescPose *desc_pos)
 
     logger_info("state com: %d, return value is: %f-%f-%f-%f-%f-%f", errcode, robot_state_pkg->flange_cur_pos[0],robot_state_pkg->flange_cur_pos[1],robot_state_pkg->flange_cur_pos[2],
                 robot_state_pkg->flange_cur_pos[3],robot_state_pkg->flange_cur_pos[4],robot_state_pkg->flange_cur_pos[5]);
+    (void)flag;
     return errcode;
 }
 
@@ -4776,6 +4794,7 @@ errno_t FRRobot::GetJointTorques(uint8_t flag, float torques[6])
     {
         logger_info("return value %d is: %f", i, robot_state_pkg->jt_cur_tor[i]);
     }
+    (void)flag;
     return errcode;
 }
 
@@ -7150,6 +7169,8 @@ errno_t FRRobot::FT_GetForceTorqueRCS(uint8_t flag, ForceTorque *ft)
     {
         logger_info("return value %d is: %f", i, robot_state_pkg->ft_sensor_data[i]);
     }
+
+    (void)flag;
     return errcode;
 }
 
@@ -7186,6 +7207,8 @@ errno_t FRRobot::FT_GetForceTorqueOrigin(uint8_t flag, ForceTorque *ft)
     {
         logger_info("return value %d is: %f", i, robot_state_pkg->ft_sensor_raw_data[i]);
     }
+
+    (void)flag;
     return errcode;
 }
 
@@ -9944,7 +9967,7 @@ errno_t FRRobot::SegmentWeldStart(DescPose* startDesePos, DescPose* endDesePos, 
         DescPose endOffPose;
         while (i < (int)(distance / (weldLength + noWeldLength)) * 2 + 2)
         {
-            memset(&endOffPose, 0, sizeof(DescPose));
+            endOffPose = DescPose{};
             if(i % 2 == 0)
             {
                 weldNum += 1;
@@ -10101,9 +10124,14 @@ errno_t FRRobot::SegmentWeldStart(DescPose* startDesePos, DescPose* endDesePos, 
             logger_error("execute weld fail %d.", errcode);
         }
 
+        (void)directionX;
+        (void)directionY;
+        (void)directionZ;
     } while (0);
 
     c.close();
+    (void)endJPos;
+
     return errcode;
 }
 
@@ -10741,7 +10769,7 @@ errno_t FRRobot::FileUpLoad(int fileType, std::string filePath, int reUp)
     send_bytes = 0;
     string send_buf_last = POINT_TABLE_TAIL;
     send_bytes = send(fd, send_buf_last.c_str(), static_cast<int>(send_buf_last.length()), 0);
-    if ((send_bytes != send_buf_last.length()))
+    if ((send_bytes != (int)send_buf_last.length()))
     {
         logger_error("send last buf failed; errno is %s", strerror(errno));
         errcode = ERR_SOCKET_SEND_FAILED;
@@ -11523,6 +11551,7 @@ errno_t FRRobot::GetRobotRealTimeState(ROBOT_STATE_PKG *pkg)
         return -1;
     }
 
+    std::lock_guard<std::mutex> lock(*robotStateMutex);
     memcpy(pkg, robot_state_pkg.get(), sizeof(ROBOT_STATE_PKG));
     return 0;
 }
@@ -12087,6 +12116,8 @@ errno_t FRRobot::ExtAxisStopJog(int axisID)
     is_sendcmd = true;
 
     logger_info("ExtAxisStopJog.");
+
+    (void)axisID;
     return errcode;
 }
 
@@ -19508,6 +19539,8 @@ errno_t FRRobot::SetEncoderUpgrade(std::string path)
 
     c.close();
 
+    (void)path;
+
     return errcode;
 }
 
@@ -19552,6 +19585,7 @@ errno_t FRRobot::SetJointFirmwareUpgrade(int type, std::string path)
     else {
         logger_error("JointFirmware Upgrade fail. errcode is: %d.", errcode);
     }
+    (void)type;
     return errcode;
 }
 

@@ -1,0 +1,31 @@
+Third-Party Software Notices
+
+This SDK includes mbed TLS.
+Copyright The Mbed TLS Contributors
+SPDX-License-Identifier: Apache-2.0
+Dual license option: Apache-2.0 OR GPL-2.0-or-later; this SDK uses the Apache-2.0 license.
+
+Modifications made by FAIRINO:
+1. Suppress preprocessor #warning messages to clean up build logs in source files.
+2. Add default CMake build configuration options in mbedtls/CMakeLists.txt.
+All original copyright and license notices within mbedtls source files are retained.
+No changes to cryptographic, TLS protocol or security logic.
+
+This SDK also includes EasyLogger.
+Copyright (c) armink
+SPDX-License-Identifier: MIT
+Modifications made by FAIRINO:
+Adapt log output, adjust build configuration and fix compile warnings for SDK integration.
+All original copyright and license notices within EasyLogger source files are retained.
+
+This SDK also includes XmlRpc++.
+Copyright (c) 2002-2003 Chris Morley
+SPDX-License-Identifier: LGPL-2.1
+Modifications made by FAIRINO:
+Adapt build options, fix compile warnings and adapt for robot SDK integration.
+All original copyright and license notices within XmlRpc++ source files are retained.
+The source code of XmlRpc++ (including modifications) is distributed together with this SDK.
+
+A copy of the Apache License 2.0 is available in LICENSE-Apache-2.0.
+A copy of the MIT License is available in LICENSE-MIT.
+A copy of the GNU Lesser General Public License v2.1 is available in LICENSE-LGPL-2.1.

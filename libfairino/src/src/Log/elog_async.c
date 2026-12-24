@@ -38,23 +38,23 @@
 #include <semaphore.h>
 /* thread default stack size */
 #ifndef ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE
-#if PTHREAD_STACK_MIN > 4*1024
-#define ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE     PTHREAD_STACK_MIN
+#if PTHREAD_STACK_MIN > 4 * 1024
+#define ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE PTHREAD_STACK_MIN
 #else
-#define ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE     (1*1024)
+#define ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE (1 * 1024)
 #endif
 /* thread default priority */
 #ifndef ELOG_ASYNC_OUTPUT_PTHREAD_PRIORITY
-#define ELOG_ASYNC_OUTPUT_PTHREAD_PRIORITY       (sched_get_priority_max(SCHED_RR) - 1)
+#define ELOG_ASYNC_OUTPUT_PTHREAD_PRIORITY (sched_get_priority_max(SCHED_RR) - 1)
 #endif
 /* output thread poll get log buffer size  */
 #ifndef ELOG_ASYNC_LINE_OUTPUT
 #ifndef ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE
-#define ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE         (ELOG_ASYNC_OUTPUT_BUF_SIZE - 4)
+#define ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE (ELOG_ASYNC_OUTPUT_BUF_SIZE - 4)
 #endif
 #else
 #ifndef ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE
-#define ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE         (ELOG_LINE_BUF_SIZE - 4)
+#define ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE (ELOG_LINE_BUF_SIZE - 4)
 #endif
 #endif
 #endif /* ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE */
@@ -71,23 +71,23 @@ static pthread_t async_output_thread;
 #include <windows.h>
 /* thread default stack size */
 #ifndef ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE
-#if PTHREAD_STACK_MIN > 4*1024
-#define ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE     PTHREAD_STACK_MIN
+#if PTHREAD_STACK_MIN > 4 * 1024
+#define ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE PTHREAD_STACK_MIN
 #else
-#define ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE     (1*1024)
+#define ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE (1 * 1024)
 #endif
 /* thread default priority */
 #ifndef ELOG_ASYNC_OUTPUT_PTHREAD_PRIORITY
-#define ELOG_ASYNC_OUTPUT_PTHREAD_PRIORITY       (sched_get_priority_max(SCHED_RR) - 1)
+#define ELOG_ASYNC_OUTPUT_PTHREAD_PRIORITY (sched_get_priority_max(SCHED_RR) - 1)
 #endif
 /* output thread poll get log buffer size  */
 #ifndef ELOG_ASYNC_LINE_OUTPUT
 #ifndef ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE
-#define ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE         (ELOG_ASYNC_OUTPUT_BUF_SIZE - 4)
+#define ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE (ELOG_ASYNC_OUTPUT_BUF_SIZE - 4)
 #endif
 #else
 #ifndef ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE
-#define ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE         (ELOG_LINE_BUF_SIZE - 4)
+#define ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE (ELOG_LINE_BUF_SIZE - 4)
 #endif
 #endif
 #endif /* ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE */
@@ -106,16 +106,16 @@ static bool thread_running = false;
 
 /* the highest output level for async mode, other level will sync output */
 #ifdef ELOG_ASYNC_OUTPUT_LVL
-#define OUTPUT_LVL                               ELOG_ASYNC_OUTPUT_LVL
+#define OUTPUT_LVL ELOG_ASYNC_OUTPUT_LVL
 #else
-#define OUTPUT_LVL                               ELOG_LVL_ASSERT
+#define OUTPUT_LVL ELOG_LVL_ASSERT
 #endif /* ELOG_ASYNC_OUTPUT_LVL */
 
 /* buffer size for asynchronous output mode */
 #ifdef ELOG_ASYNC_OUTPUT_BUF_SIZE
-#define OUTPUT_BUF_SIZE                          ELOG_ASYNC_OUTPUT_BUF_SIZE
+#define OUTPUT_BUF_SIZE ELOG_ASYNC_OUTPUT_BUF_SIZE
 #else
-#define OUTPUT_BUF_SIZE                          (ELOG_LINE_BUF_SIZE * 10)
+#define OUTPUT_BUF_SIZE (ELOG_LINE_BUF_SIZE * 10)
 #endif /* ELOG_ASYNC_OUTPUT_BUF_SIZE */
 
 /* Initialize OK flag */
@@ -127,7 +127,7 @@ static bool thread_running = false;
 /* asynchronous output mode enabled flag */
 static bool is_enabled = false;
 /* asynchronous output mode's ring buffer */
-static char log_buf[OUTPUT_BUF_SIZE] = { 0 };
+static char log_buf[OUTPUT_BUF_SIZE] = {0};
 /* log ring buffer write index */
 static size_t write_index = 0;
 /* log ring buffer read index */
@@ -200,7 +200,7 @@ static size_t async_put_log(const char *log, size_t size) {
         //printf("-----over write-----------.\n");
         memcpy(log_buf + write_index, log, OUTPUT_BUF_SIZE - write_index);
         memcpy(log_buf, log + OUTPUT_BUF_SIZE - write_index,
-                size - (OUTPUT_BUF_SIZE - write_index));
+               size - (OUTPUT_BUF_SIZE - write_index));
         write_index += size - OUTPUT_BUF_SIZE;
     }
 
@@ -221,39 +221,50 @@ __exit:
  *
  * @return get line log size, the log size is less than ring buffer used size
  */
-size_t elog_async_get_line_log(char *log, size_t size) {
+size_t elog_async_get_line_log(char *log, size_t size)
+{
     size_t used = 0, cpy_log_size = 0;
     /* lock output */
     elog_output_lock();
     used = elog_async_get_buf_used();
 
     /* no log */
-    if (!used || !size) {
+    if (!used || !size)
+    {
         goto __exit;
     }
     /* less log */
-    if (used <= size) {
+    if (used <= size)
+    {
         size = used;
     }
 
-    if (read_index + size < OUTPUT_BUF_SIZE) {
+    if (read_index + size < OUTPUT_BUF_SIZE)
+    {
         cpy_log_size = elog_cpyln(log, log_buf + read_index, size);
         read_index += cpy_log_size;
-    } else {
+    }
+    else
+    {
         cpy_log_size = elog_cpyln(log, log_buf + read_index, OUTPUT_BUF_SIZE - read_index);
-        if (cpy_log_size == OUTPUT_BUF_SIZE - read_index) {
+        if (cpy_log_size == OUTPUT_BUF_SIZE - read_index)
+        {
             cpy_log_size += elog_cpyln(log + cpy_log_size, log_buf, size - cpy_log_size);
             read_index += cpy_log_size - OUTPUT_BUF_SIZE;
-        } else {
+        }
+        else
+        {
             read_index += cpy_log_size;
         }
     }
 
-    if (used == cpy_log_size) {
+    if (used == cpy_log_size)
+    {
         buf_is_empty = true;
     }
 
-    if (cpy_log_size) {
+    if (cpy_log_size)
+    {
         buf_is_full = false;
     }
 
@@ -271,32 +282,38 @@ __exit:
  *
  * @return get log size, the log size is less than ring buffer used size
  */
-size_t elog_async_get_log(char *log, size_t size) {
+size_t elog_async_get_log(char *log, size_t size)
+{
     size_t used = 0;
     /* lock output */
     elog_output_lock();
     /* 使用缓冲区前先检查是否为空，用于处理sempost>>semwait的情况 */
     used = elog_async_get_buf_used();
     /* no log */
-    if (!used || !size) {
+    if (!used || !size)
+    {
         size = 0;
         goto __exit;
     }
     /* less log 取走了缓冲区中的全部日志 */
-    if (used <= size) {
+    if (used <= size)
+    {
         size = used;
         buf_is_empty = true;
     }
 
     /* 如果已经读的 + 将要读的 = 缓冲区大小 + x，那么将缓冲区中剩下的全部读出去，再从缓冲区头开始读x，放入log中 */
-    if (read_index + size < OUTPUT_BUF_SIZE) {
+    if (read_index + size < OUTPUT_BUF_SIZE)
+    {
         memcpy(log, log_buf + read_index, size);
         read_index += size;
-    } else {
+    }
+    else
+    {
         printf("-----------------async output-------------------\n");
         memcpy(log, log_buf + read_index, OUTPUT_BUF_SIZE - read_index);
         memcpy(log + OUTPUT_BUF_SIZE - read_index, log_buf,
-                size - (OUTPUT_BUF_SIZE - read_index));
+               size - (OUTPUT_BUF_SIZE - read_index));
         read_index += size - OUTPUT_BUF_SIZE;
     }
 
@@ -309,40 +326,46 @@ __exit:
 }
 #endif /* ELOG_ASYNC_LINE_OUTPUT */
 
-void elog_async_output(uint8_t level, const char *log, size_t size) {
+void elog_async_output(uint8_t level, const char *log, size_t size)
+{
     /* this function must be implement by user when ELOG_ASYNC_OUTPUT_USING_PTHREAD is not defined */
     extern void elog_async_output_notice(void);
     size_t put_size;
 
-    if (is_enabled) {
-        if (level >= OUTPUT_LVL) {
-            put_size = async_put_log(log, size);
-            /* notify output log thread */
-            if (put_size > 0) {
-                elog_async_output_notice();
-            }
-        } else {
-            elog_port_output(log, size);
+    (void)level;
+
+    if (is_enabled)
+    {
+        put_size = async_put_log(log, size);
+        if (put_size > 0)
+        {
+            elog_async_output_notice();
         }
-    } else {
+    }
+    else
+    {
         elog_port_output(log, size);
     }
 }
 
 #ifdef ELOG_ASYNC_OUTPUT_USING_PTHREAD
-void elog_async_output_notice(void) {
+void elog_async_output_notice(void)
+{
     sem_post(&output_notice);
 }
 
-static void *async_output(void *arg) {
+static void *async_output(void *arg)
+{
     size_t get_log_size = 0;
     static char poll_get_buf[ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE];
 
-    while(thread_running) {
+    while (thread_running)
+    {
         /* waiting log */
         sem_wait(&output_notice);
         /* polling gets and outputs the log */
-        while(true) {
+        while (true)
+        {
 
 #ifdef ELOG_ASYNC_LINE_OUTPUT
             get_log_size = elog_async_get_line_log(poll_get_buf, ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE);
@@ -350,13 +373,17 @@ static void *async_output(void *arg) {
             get_log_size = elog_async_get_log(poll_get_buf, ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE);
 #endif
 
-            if (get_log_size) {
+            if (get_log_size)
+            {
                 elog_port_output(poll_get_buf, get_log_size);
-            } else {
+            }
+            else
+            {
                 break;
             }
         }
     }
+    (void)arg;
     return NULL;
 }
 #endif
@@ -367,7 +394,8 @@ static void *async_output(void *arg) {
  *
  * @param enabled true: enabled, false: disabled
  */
-void elog_async_enabled(bool enabled) {
+void elog_async_enabled(bool enabled)
+{
     is_enabled = enabled;
 }
 
@@ -380,10 +408,12 @@ void elog_async_output_notice(void);
  *
  * @return result
  */
-ElogErrCode elog_async_init(void) {
+ElogErrCode elog_async_init(void)
+{
     ElogErrCode result = ELOG_NO_ERR;
 
-    if (init_ok) {
+    if (init_ok)
+    {
         return result;
     }
 /* 两种方法不共存 */
@@ -396,7 +426,7 @@ ElogErrCode elog_async_init(void) {
     thread_running = true;
 
     pthread_attr_init(&thread_attr);
-    //pthread_attr_setdetachstate(&thread_attr, PTHREAD_CREATE_DETACHED);
+    // pthread_attr_setdetachstate(&thread_attr, PTHREAD_CREATE_DETACHED);
     pthread_attr_setstacksize(&thread_attr, ELOG_ASYNC_OUTPUT_PTHREAD_STACK_SIZE);
     pthread_attr_setschedpolicy(&thread_attr, SCHED_RR);
     thread_sched_param.sched_priority = ELOG_ASYNC_OUTPUT_PTHREAD_PRIORITY;
@@ -411,7 +441,7 @@ ElogErrCode elog_async_init(void) {
 
     /* 创建线程 */
     HANDLE _async_thread = CreateThread(NULL, 0, async_output, NULL, 0, &async_output_thread);
-    if(NULL == _async_thread)
+    if (NULL == _async_thread)
     {
         printf("frLog CreateThread fail.\n");
         init_ok = false;
@@ -419,7 +449,7 @@ ElogErrCode elog_async_init(void) {
     }
     // ResumeThread(_async_thread);
 
-#endif  /*ELOG_ASYNC_OUTPUT_USING_WINTHREAD*/
+#endif /*ELOG_ASYNC_OUTPUT_USING_WINTHREAD*/
 
     init_ok = true;
 
@@ -430,9 +460,11 @@ ElogErrCode elog_async_init(void) {
  * asynchronous output mode deinitialize
  *
  */
-void elog_async_deinit(void) {
-    if (!init_ok) {
-        return ;
+void elog_async_deinit(void)
+{
+    if (!init_ok)
+    {
+        return;
     }
 
 #ifdef ELOG_ASYNC_OUTPUT_USING_PTHREAD
@@ -441,7 +473,7 @@ void elog_async_deinit(void) {
     elog_async_output_notice();
 
     pthread_join(async_output_thread, NULL);
-    
+
     sem_destroy(&output_notice);
 #endif
 #ifdef ELOG_ASYNC_OUTPUT_USING_WINTHREAD
@@ -469,14 +501,15 @@ void elog_async_output_notice(void)
 
 static DWORD WINAPI async_output(LPVOID v)
 {
-        size_t get_log_size = 0;
+    size_t get_log_size = 0;
     static char poll_get_buf[ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE];
 
-    while(thread_running) {
+    while (thread_running)
+    {
         /* waiting log */
         WaitForSingleObject(_async_notice_sem, INFINITE);
         /* polling gets and outputs the log */
-        while(true) 
+        while (true)
         {
 #ifdef ELOG_ASYNC_LINE_OUTPUT_do_not_use
             get_log_size = elog_async_get_line_log(poll_get_buf, ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE);
@@ -484,9 +517,12 @@ static DWORD WINAPI async_output(LPVOID v)
             get_log_size = elog_async_get_log(poll_get_buf, ELOG_ASYNC_POLL_GET_LOG_BUF_SIZE);
 #endif
             // printf("this is async output\n");
-            if (get_log_size) {
+            if (get_log_size)
+            {
                 elog_port_output(poll_get_buf, get_log_size);
-            } else {
+            }
+            else
+            {
                 break;
             }
         }

@@ -1564,7 +1564,7 @@ errno_t FRRobot::SetAxleSuckerFunc(int id, const std::vector<int>& func)
     XmlRpcValue param, result;
 
     param[0] = id;
-    for (int i = 0; i < func.size(); i++)
+    for (int i = 0; i < (int)func.size(); i++)
     {
         param[1][i] = func[i];
     }
@@ -1959,4 +1959,457 @@ errno_t FRRobot::GetAxleLuaEnableDevice(std::vector<int>& forceSensorEnable, std
     c.close();
     return errcode;
 }
+
+/**
+ * @brief 设置打磨工具使能状态
+ * @param [in] state 0-不使能；1-使能
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingDeviceEnable(int state)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = state;
+
+    if (c.execute("PolishingDeviceEnable", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 清除打磨工具错误
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingClearError()
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    if (c.execute("PolishingClearError", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 打磨工具力矩传感器清零
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingTorqueSensorReset()
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    if (c.execute("PolishingTorqueSensorReset", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 设置目标速度
+ * @param [in] vel 目标速度值（透传，单位由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingSetTargetVelocity(int vel)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = vel;
+
+    if (c.execute("PolishingSetTargetVelocity", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 设置目标打磨接触力
+ * @param [in] torque 目标打磨接触力（透传，单位由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingSetTargetTorque(int torque)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = torque;
+
+    if (c.execute("PolishingSetTargetTorque", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 设置目标伸出距离
+ * @param [in] pos 目标位置（透传，单位由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingSetTargetPosition(int pos)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = pos;
+
+    if (c.execute("PolishingSetTargetPosition", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 设置控制模式
+ * @param [in] mode 控制模式（透传，数值含义由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingSetOperationMode(int mode)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = mode;
+
+    if (c.execute("PolishingSetOperationMode", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 打磨头设置目标接触力
+ * @param [in] value 目标接触力（透传，单位由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingSetTargetTouchForce(int value)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = value;
+
+    if (c.execute("PolishingSetTargetTouchForce", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 打磨头设置接触力至设定力过渡时间
+ * @param [in] value 时间（透传，单位由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingSetTargetTouchTime(int value)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = value;
+
+    if (c.execute("PolishingSetTargetTouchTime", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 打磨头设置工件质量
+ * @param [in] value 工件质量（透传，单位由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::PolishingSetWorkPieceWeight(int value)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = value;
+
+    if (c.execute("PolishingSetWorkPieceWeight", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 设置当前打磨头类型
+ * @param [in] polishType 打磨头类型 101-赛威德；102-大儒DFC；103-舒能EFC；104-法奥EFC-200
+ * @return 错误码
+ */
+errno_t FRRobot::SetPolishType(int polishType)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = polishType;
+
+    if (c.execute("SetPolishType", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 打磨头设置位置限制
+ * @param [in] minPos 最小位置限制（透传，单位由打磨头决定）
+ * @param [in] maxPos 最大位置限制（透传，单位由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::SetPolishPosLimit(int minPos, int maxPos)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = minPos;
+    param[1] = maxPos;
+
+    if (c.execute("SetPolishPosLimit", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 打磨头设置速度限制
+ * @param [in] velLmt 速度限制（透传，单位由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::SetPolishVelLimit(int velLmt)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    param[0] = velLmt;
+
+    if (c.execute("SetPolishVelLimit", param, result))
+    {
+        errcode = int(result);
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
+/**
+ * @brief 获取打磨头实时状态反馈
+ * @param [out] polishType 当前生效类型 101-赛威德 102-大儒DFC 103-舒能EFC 104-法奥EFC-200
+ * @param [out] errorCode 打磨头错误码 0-无错误 其他-打磨头错误码
+ * @param [out] actualTorque 当前反馈的打磨力矩（int16，单位由打磨头决定）
+ * @param [out] actualPos 当前反馈的打磨位置（double，单位由打磨头决定）
+ * @return 错误码
+ */
+errno_t FRRobot::GetPolishingState(int& polishType, int& errorCode, int& actualTorque, double& actualPos)
+{
+    if (IsSockError())
+    {
+        return g_sock_com_err;
+    }
+
+    int errcode = 0;
+    XmlRpcClient c(serverUrl, 20003);
+    XmlRpcValue param, result;
+
+    if (c.execute("GetPolishingState", param, result))
+    {
+        errcode = int(result[0]);
+        if (errcode == 0)
+        {
+            polishType = int(result[1]);
+            errorCode = int(result[2]);
+            actualTorque = int(result[3]);
+            actualPos = double(result[4]);
+        }
+    }
+    else
+    {
+        c.close();
+        return ERR_XMLRPC_CMD_FAILED;
+    }
+
+    c.close();
+    return errcode;
+}
+
 

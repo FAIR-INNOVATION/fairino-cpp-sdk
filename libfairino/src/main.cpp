@@ -39,22 +39,24 @@ int Sleep(int ms)
 
 void UDPFrameCallBack(int srcType, int count, int cmdID, int len, std::string content)
 {
-    cout << "recv cmd: cmdID:  " << to_string(cmdID) << "  content is " << content << "  count is " << count << endl;;
-    
+    cout << "recv cmd: cmdID:  " << to_string(cmdID) << "  content is " << content << "  count is " << count << " len is" << len << " src type is " << srcType << endl;
+    ;
+
     return;
 }
 
+#ifdef _MSC_VER
 #pragma region 机器人基础
+#endif
 
 int TestRobotCtrl(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
     robot.SetReConnectParam(true, 30000, 500);
     int rtn = robot.RPC("192.168.57.2");
-    
+
     char ip[64] = "";
     char version[64] = "";
     uint8_t state;
@@ -94,7 +96,6 @@ int TestRobotCtrl(void)
 
 int TestGetVersions(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -135,18 +136,19 @@ int TestGetVersions(void)
  */
 void TestSetAndGetRobotTime() 
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
     robot.SetReConnectParam(true, 30000, 500);
     int rtn = robot.RPC("192.168.58.2");
-    if (rtn != 0) {
+    if (rtn != 0)
+    {
         return;
     }
     float t_ms = 0.0f;
     int ret = robot.GetSystemClock(&t_ms);
-    if (ret == 0) {
+    if (ret == 0)
+    {
         constexpr int64_t OFFSET_8H_MS = 8LL * 3600LL * 1000LL;
         int64_t rawMs = static_cast<int64_t>(t_ms);
         int64_t fixedMs = rawMs - OFFSET_8H_MS;
@@ -162,7 +164,8 @@ void TestSetAndGetRobotTime()
         printf("system clock : %.0f\n", t_ms);
         printf("BEFORE UTC Time : %s\n", utcBuf);
     }
-    else {
+    else
+    {
         printf("GetSystemClock failed, ret:%d\n", ret);
     }
 
@@ -170,7 +173,8 @@ void TestSetAndGetRobotTime()
     robot.Sleep(1000);
     float t_ms_after = 0.0f;
     ret = robot.GetSystemClock(&t_ms_after);
-    if (ret == 0) {
+    if (ret == 0)
+    {
         printf("system clock : %.0f\n", t_ms_after);
 
         constexpr int64_t OFFSET_8H_MS = 8LL * 3600LL * 1000LL;
@@ -202,14 +206,17 @@ void TestSetAndGetRobotTime()
         char robotBuf[64] = { 0 };
         strftime(pcBuf, sizeof(pcBuf), "%Y-%m-%d %H:%M", &pcTm);
         strftime(robotBuf, sizeof(robotBuf), "%Y-%m-%d %H:%M", &robotTm);
-        if (isConsistent) {
+        if (isConsistent)
+        {
             printf("Consistent | PC time: %s | Robot time: %s\n", pcBuf, robotBuf);
         }
-        else {
+        else
+        {
             printf("[Inconsistent] | PC time: %s | Robot time: %s\n", pcBuf, robotBuf);
         }
     }
-    else {
+    else
+    {
         printf("GetSystemClock failed, ret:%d\n", ret);
     }
     robot.Sleep(1000);
@@ -217,13 +224,13 @@ void TestSetAndGetRobotTime()
     robot.Sleep(1000);
 }
 
-
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人运动
+#endif
 
 int TestJOG(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -267,7 +274,6 @@ int TestJOG(void)
 
 int TestMove(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
@@ -330,7 +336,6 @@ int TestMove(void)
 
 int TestSpiral(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -370,7 +375,6 @@ int TestSpiral(void)
 
 int TestServoJ(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -414,7 +418,6 @@ int TestServoJ(void)
 
 int TestServoJUDP(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot(false);
     int rtn = 0;
     robot.LoggerInit();
@@ -496,7 +499,6 @@ int TestServoJUDP(void)
 
 int TestServoJWithFiltertime()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot(false);
     int rtn = 0;
     robot.LoggerInit();
@@ -522,7 +524,7 @@ int TestServoJWithFiltertime()
     float filterT = 0.0f;
     float gain = 0.0;
     uint8_t flag = 0;
-    float dt = 0.1f;
+
     int cmdID = 0;
     int ret = robot.GetActualJointPosDegree(flag, &j);
     if (ret != 0)
@@ -530,7 +532,7 @@ int TestServoJWithFiltertime()
         printf("GetActualJointPosDegree errcode:%d\n", ret);
     }
     int comType = 0;
-    int count = 300;
+
     int filtertime = 0;
     std::vector<double> ServoGain = { 22.0, 22.0, 22.0, 22.0, 22.0, 22.0 };
     rtn = robot.ServoMoveStart(comType, filtertime, ServoGain);
@@ -542,7 +544,7 @@ int TestServoJWithFiltertime()
     while (std::getline(fin, line))
     {
         JointPos p = {};
-        int ret = sscanf(line.c_str(), "ServoJ(%lf,%lf,%lf,%lf,%lf,%lf,", &p.jPos[0], &p.jPos[1], &p.jPos[2], &p.jPos[3], &p.jPos[4], &p.jPos[5]);
+        sscanf(line.c_str(), "ServoJ(%lf,%lf,%lf,%lf,%lf,%lf,", &p.jPos[0], &p.jPos[1], &p.jPos[2], &p.jPos[3], &p.jPos[4], &p.jPos[5]);
         rtn = robot.ServoJ(&p, &epos, acc, vel, cmdT, filterT, gain, cmdID, comType);
     }
     fin.close();
@@ -624,7 +626,7 @@ int TestServoJMultiPos()
         robot.ResetAllError();
         robot.MoveJ(&all_joint_data[0], 0, 0, 100, 100, 100, &epos, -1, 0, &offset_pos);
         int moveCount = 0;
-        while (moveCount < back_forth_path.size() - 10)
+        while (moveCount < (int)back_forth_path.size() - 10)
         {
             robot.GetRobotRealTimeState(&pkg);
 
@@ -667,7 +669,6 @@ int TestServoJMultiPos()
 
 int TestServoJT(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -682,14 +683,13 @@ int TestServoJT(void)
     robot.GetJointTorques(1, torques);
     int count = 100;
     robot.ServoJTStart();
-    int error = 0;
     while (count > 0)
     {
-        error = robot.ServoJT(torques, 0.001);
+        robot.ServoJT(torques, 0.001);
         count = count - 1;
         robot.Sleep(1);
     }
-    error = robot.ServoJTEnd();
+    robot.ServoJTEnd();
     robot.DragTeachSwitch(0);
     robot.CloseRPC();
     return 0;
@@ -752,7 +752,6 @@ int TestServoJTUDP(void)
     float torques[] = { 0, 0, 0, 0, 0, 0 };
     robot.GetJointTorques(1, torques);
     int comType = 0;
-    int count = 100;
     int checkFlag = 3;
     double jPowerLimit[6] = { 10.0, 10.0, 10.0, 10.0, 10.0, 10.0 };
     double jVelLimit[6] = { 80, 80, 80, 80, 80, 80 };
@@ -792,7 +791,6 @@ int TestServoJTUDP(void)
 
 int TestServoCart(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -812,7 +810,6 @@ int TestServoCart(void)
     float cmdT = 0.008f;
     float filterT = 0.0;
     float gain = 0.0;
-    uint8_t flag = 0;
     int count = 5000;
     robot.SetSpeed(20);
     while (count)
@@ -829,7 +826,6 @@ int TestServoCart(void)
 
 int TestServoCartWithFiltertime()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -848,8 +844,7 @@ int TestServoCartWithFiltertime()
     float cmdT = 0.008f;
     float filterT = 0.0;
     float gain = 0.0;
-    uint8_t flag = 0;
-    int count = 5000;
+
     robot.SetSpeed(20);
     DescPose offset_pos(0, 0, 0, 0, 0, 0);
     robot.MoveL(&desc_pos_dt, 1, 0, 100, 100, 100, -1, 0, &exaxis, 0, 0, &offset_pos);
@@ -864,8 +859,7 @@ int TestServoCartWithFiltertime()
     std::string line;
     while (std::getline(fin, line))
     {
-        JointPos p = {};
-        int ret = sscanf(line.c_str(), "ServoCart(0,%lf,%lf,%lf,%lf,%lf,%lf,", &desc_pos_dt.tran.x, &desc_pos_dt.tran.y, &desc_pos_dt.tran.z, &desc_pos_dt.rpy.rx, &desc_pos_dt.rpy.ry, &desc_pos_dt.rpy.rz);
+        sscanf(line.c_str(), "ServoCart(0,%lf,%lf,%lf,%lf,%lf,%lf,", &desc_pos_dt.tran.x, &desc_pos_dt.tran.y, &desc_pos_dt.tran.z, &desc_pos_dt.rpy.rx, &desc_pos_dt.rpy.ry, &desc_pos_dt.rpy.rz);
         rtn = robot.ServoCart(mode, &desc_pos_dt, exaxis, pos_gain, acc, vel, cmdT, filterT, gain);
         printf("ServoCart rtn is %d\n", rtn);
         //robot.Sleep(8);
@@ -880,7 +874,6 @@ int TestServoCartWithFiltertime()
 
 int TestSpline(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -930,7 +923,6 @@ int TestSpline(void)
 
 int TestNewSpline(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -984,7 +976,6 @@ int TestNewSpline(void)
 
 int TestPause(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1023,7 +1014,6 @@ int TestPause(void)
 
 int TestOffset(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1061,7 +1051,6 @@ int TestOffset(void)
 
 int TestMoveAO(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1101,7 +1090,6 @@ int TestMoveAO(void)
 
 void TestIntersectLineMove()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1172,7 +1160,6 @@ void TestIntersectLineMove()
 
 int TestFIR(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1208,7 +1195,6 @@ int TestFIR(void)
 
 int TestAccSmooth(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1236,7 +1222,6 @@ int TestAccSmooth(void)
 
 int TestAngularSpeed(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1264,7 +1249,6 @@ int TestAngularSpeed(void)
 
 int TestSingularAvoid(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1294,7 +1278,6 @@ int TestSingularAvoid(void)
 
 int TestOriginPointWeave()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1324,7 +1307,6 @@ int TestOriginPointWeave()
 
 int TestOriginPointWeaveWithLaser()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1375,7 +1357,6 @@ int TestOriginPointWeaveWithLaser()
 
 int ServoJVtest()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1406,7 +1387,6 @@ int ServoJVtest()
 
 int ServoMITtest()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1437,13 +1417,10 @@ int ServoMITtest()
         ROBOT_STATE_PKG pkg = {};
         robot.DragTeachSwitch(1);
         double intev = 0.008;
-        double jPowerLimit[6] = { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 };
-        double jVelLimit[6] = { 50, 50, 50, 50, 50, 50 };
-        int error = 0;
         while (true)
         {
             torques[5] = 0.02;
-            error = robot.ServoMIT(posGain, desPos, velGain, desVel, torques, intev, 0);
+            robot.ServoMIT(posGain, desPos, velGain, desVel, torques, intev, 0);
             robot.Sleep(1);
             robot.GetRobotRealTimeState(&pkg);
             printf("pkg.jt_cur_pos[5]: %f\n", pkg.jt_cur_pos[5]);
@@ -1455,7 +1432,7 @@ int ServoMITtest()
         while (true)
         {
             torques[5] = -0.02;
-            error = robot.ServoMIT(posGain, desPos, velGain, desVel, torques, intev, 0);
+            robot.ServoMIT(posGain, desPos, velGain, desVel, torques, intev, 0);
             robot.Sleep(1);
             robot.GetRobotRealTimeState(&pkg);
             printf("pkg.jt_cur_pos[5]:%f\n", pkg.jt_cur_pos[5]);
@@ -1465,7 +1442,7 @@ int ServoMITtest()
             }
         }
         robot.DragTeachSwitch(0);
-        error = robot.ServoMITEnd(0);
+        robot.ServoMITEnd(0);
     }
     robot.CloseRPC();
     robot.Sleep(1000000);
@@ -1474,7 +1451,6 @@ int ServoMITtest()
 
 int TestSplineWeaveBackCenter()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1502,13 +1478,10 @@ int TestSplineWeaveBackCenter()
     float vel = 100.0;
     float acc = 100.0;
     float ovl = 20;
-    float oacc = 100.0;
     float blendT = 0.0;
-    float blendR = 0.0;
+
     uint8_t flag = 0;
-    uint8_t search = 0;
-    int blendMode = 0;
-    int velAccMode = 0;
+
     robot.SetSpeed(1);
 
     robot.SetWeaveBackCenterConfig(1);
@@ -1541,7 +1514,6 @@ int TestSplineWeaveBackCenter()
 
 int TestLaserStationary(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1678,7 +1650,6 @@ int TestWeaveSpeedAndOffset()
 
 int TestWorkPieceTrsf()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1737,7 +1708,6 @@ int TestWorkPieceTrsf()
 // MoveJ(point1) → while(1): MoveJ(point2)/SetSpeed(30)/MoveJ(point1)/SetSpeed(40)
 void TestMoveJSpeedLoop()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1798,7 +1768,6 @@ void TestMoveJSpeedLoop()
 // Python test_moveL_speed_loop: MoveL 往返运动, 速度 20->30->40 递增
 void TestMoveLSpeedLoop()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1851,7 +1820,6 @@ void TestMoveLSpeedLoop()
 // Python test_moveC_speed_loop: MoveC 往返运动, 速度 20->30->40 递增
 void TestMoveCSpeedLoop()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1904,7 +1872,6 @@ void TestMoveCSpeedLoop()
 // Python test_circle_speed_loop: Circle 运动, 速度 30/40 递增
 void TestCircleSpeedLoop()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -1953,7 +1920,6 @@ void TestCircleSpeedLoop()
 
 int TestSetPhySpeedInstant()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2008,7 +1974,6 @@ void robotThreadFunc(FRRobot* pRobot)
 
 int TestSetPhySpeed()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2063,7 +2028,6 @@ void cartOffsetPos(FRRobot* pRobot)
 
 int TestSetCartOffsetRT()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2096,7 +2060,6 @@ int TestSetCartOffsetRT()
 
 int TestTCFToAllJoint()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2152,12 +2115,13 @@ int TestTCFToAllJoint()
     return 0;
 }
 
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人IO
+#endif
 
 int TestAODO(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2209,7 +2173,6 @@ int TestAODO(void)
 
 int TestGetDIAI(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2219,12 +2182,11 @@ int TestGetDIAI(void)
         return -1;
     }
     robot.SetReConnectParam(true, 30000, 500);
-    uint8_t status = 1;
-    uint8_t smooth = 0;
+
+
     uint8_t block = 0;
     uint8_t di = 0, tool_di = 0;
     float ai = 0.0, tool_ai = 0.0;
-    float value = 0.0;
     robot.GetDI(0, block, &di);
     printf("di0:%u\n", di);
     const int toolDiResult = robot.GetToolDI(1, block, &tool_di);
@@ -2251,7 +2213,6 @@ int TestGetDIAI(void)
 
 int TestWaitDIAI(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2261,12 +2222,6 @@ int TestWaitDIAI(void)
         return -1;
     }
     robot.SetReConnectParam(true, 30000, 500);
-    uint8_t status = 1;
-    uint8_t smooth = 0;
-    uint8_t block = 0;
-    uint8_t di = 0, tool_di = 0;
-    float ai = 0.0, tool_ai = 0.0;
-    float value = 0.0;
     rtn = robot.WaitDI(0, 1, 1000, 0);
     cout << "WaitDI over; rtn is: " << rtn << endl;
     robot.WaitMultiDI(1, 3, 3, 1000, 1);
@@ -2283,7 +2238,6 @@ int TestWaitDIAI(void)
 
 int TestDOReset(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(3);
@@ -2307,7 +2261,7 @@ int TestDOReset(void)
     robot.SetOutputResetExtDO(resetFlag, resumeReloadFlag);
     robot.SetOutputResetExtAO(resetFlag, resumeReloadFlag);
     robot.SetOutputResetSmartToolDO(resetFlag, resumeReloadFlag);
-    robot.ProgramLoad("test.lua");
+    robot.ProgramLoad(const_cast<char*>("test.lua"));
     robot.ProgramRun();
     robot.Sleep(2000);
     robot.PauseMotion();
@@ -2320,7 +2274,6 @@ int TestDOReset(void)
 
 int TestIOConfig()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2392,7 +2345,6 @@ int TestIOConfig()
 
 int TestSafetyIOConfig()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2459,12 +2411,14 @@ int TestSafetyIOConfig()
     robot.Sleep(1000);
     return 0;
 }
+
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人常用设置
+#endif
 
 int TestExtCoord(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2482,7 +2436,7 @@ int TestExtCoord(void)
     JointPos p3Joint(-107.266, -56.116, 85.971, -122.560, -92.548, 74.331);
     ExaxisPos exaxisPos(0, 0, 0, 0);
     DescPose offdese(0, 0, 0, 0, 0, 0);
-    DescPose posTCP[3] = { p1Desc , p2Desc , p3Desc };
+
     DescPose coordRtn = {};
     robot.MoveJ(&p1Joint, 1, 0, 100, 100, 100, &exaxisPos, -1, 0, &offdese);
     robot.SetExTCPPoint(1);
@@ -2500,7 +2454,6 @@ int TestExtCoord(void)
 
 int TestTCPCompute(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2563,7 +2516,6 @@ int TestTCPCompute(void)
 
 int TestWobjCoord(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2602,10 +2554,8 @@ int TestWobjCoord(void)
     return 0;
 }
 
-
 int TestLoadInstall(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2660,7 +2610,6 @@ int TestLoadInstall(void)
 
 int TestFocus()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2721,7 +2670,6 @@ int TestFocus()
 
 int TestFriction(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
@@ -2752,7 +2700,6 @@ int TestFriction(void)
 
 int TestGetError(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2816,7 +2763,6 @@ int TestWideVoltageCtrlBoxtemp(void)
 
 int TestSensitivityCalib()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -2954,7 +2900,6 @@ int TestSensitivityCalib()
 
 int TestSlavePortErr()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3020,7 +2965,6 @@ int TestSlavePortErr()
 
 int TestVelFeedForwardRatio()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3041,7 +2985,6 @@ int TestVelFeedForwardRatio()
 
 int TestPhotoelectricSensorTCPCalib(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3060,13 +3003,13 @@ int TestPhotoelectricSensorTCPCalib(void)
     return 0;
 }
 
-
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人安全设置
+#endif
 
 int TestCollision(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3110,7 +3053,6 @@ int TestCollision(void)
 
 int TestLimit(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3134,7 +3076,6 @@ int TestLimit(void)
 
 int TestCollisionMethod(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3157,7 +3098,6 @@ int TestCollisionMethod(void)
 
 int TestPowerLimit(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3173,14 +3113,14 @@ int TestPowerLimit(void)
     robot.GetJointTorques(1, torques);
     int count = 100;
     robot.ServoJTStart();
-    int error = 0;
+
     while (count > 0)
     {
-        error = robot.ServoJT(torques, 0.001);
+        robot.ServoJT(torques, 0.001);
         count = count - 1;
         robot.Sleep(1);
     }
-    error = robot.ServoJTEnd();
+    robot.ServoJTEnd();
     robot.DragTeachSwitch(0);
     robot.CloseRPC();
     return 0;
@@ -3188,7 +3128,6 @@ int TestPowerLimit(void)
 
 int TestSetVelReducePara()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3233,7 +3172,6 @@ int TestSetVelReducePara()
 
 int TestSetJointVelReducePara()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3269,7 +3207,6 @@ int TestSetJointVelReducePara()
 
 int TestSafetyParamsCheckSum()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3310,8 +3247,10 @@ int TestSafetyParamsCheckSum()
     return 0;
 }
 
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人状态查询
+#endif
 
 int TestGetStatus(void)
 {
@@ -3398,7 +3337,6 @@ int TestGetStatus(void)
 
 int TestGetTeachPoint(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3433,7 +3371,6 @@ int TestGetTeachPoint(void)
 
 int TestGetRobotDHParam()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3503,7 +3440,6 @@ int TestInverseKinExaxis()
 
 int TestInverseKin(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3532,7 +3468,6 @@ int TestInverseKin(void)
 
 int TestCoord()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3619,12 +3554,13 @@ int TestCoord()
     return 0;
 }
 
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人轨迹复现
+#endif
 
 int TestTPD(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3684,8 +3620,7 @@ int TestSetTrajectoryJSpeed()
     char traj_file_name[90] = "horse.txt";
     rtn = robot.LoadTrajectoryJ(traj_file_name, 100, 1);
     printf("LoadTrajectoryJ %s, rtn is: %d\n", traj_file_name, rtn);
-    DescPose traj_start_pose;
-    memset(&traj_start_pose, 0, sizeof(DescPose));
+    DescPose traj_start_pose = {};
     rtn = robot.GetTrajectoryStartPose(traj_file_name, &traj_start_pose);
     printf("GetTrajectoryStartPose is: %d\n", rtn);
     printf("desc_pos:%f,%f,%f,%f,%f,%f\n", traj_start_pose.tran.x, traj_start_pose.tran.y, traj_start_pose.tran.z, traj_start_pose.rpy.rx, traj_start_pose.rpy.ry, traj_start_pose.rpy.rz);
@@ -3717,7 +3652,6 @@ int TestSetTrajectoryJSpeed()
 
 int TestTraj(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3732,8 +3666,7 @@ int TestTraj(void)
     char traj_file_name[30] = "trajHelix_aima_1.txt";
     rtn = robot.LoadTrajectoryJ(traj_file_name, 100, 1);
     printf("LoadTrajectoryJ %s, rtn is: %d\n", traj_file_name, rtn);
-    DescPose traj_start_pose;
-    memset(&traj_start_pose, 0, sizeof(DescPose));
+    DescPose traj_start_pose = {};
     rtn = robot.GetTrajectoryStartPose(traj_file_name, &traj_start_pose);
     printf("GetTrajectoryStartPose is: %d\n", rtn);
     printf("desc_pos:%f,%f,%f,%f,%f,%f\n", traj_start_pose.tran.x, traj_start_pose.tran.y, traj_start_pose.tran.z, traj_start_pose.rpy.rx, traj_start_pose.rpy.ry, traj_start_pose.rpy.rz);
@@ -3768,10 +3701,8 @@ int TestTraj(void)
     return 0;
 }
 
-
 int TestLoadTrajLA(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3786,8 +3717,7 @@ int TestLoadTrajLA(void)
     char traj_file_name[30] = "trajHelix_aima_1.txt";
     rtn = robot.LoadTrajectoryLA(traj_file_name, 1, 2, 0, 2, 100, 200, 1000);
     printf("LoadTrajectoryLA %s, rtn is: %d\n", traj_file_name, rtn);
-    DescPose traj_start_pose;
-    memset(&traj_start_pose, 0, sizeof(DescPose));
+    DescPose traj_start_pose = {};
     rtn = robot.GetTrajectoryStartPose(traj_file_name, &traj_start_pose);
     printf("GetTrajectoryStartPose is: %d\n", rtn);
     printf("desc_pos:%f,%f,%f,%f,%f,%f\n", traj_start_pose.tran.x, traj_start_pose.tran.y, traj_start_pose.tran.z, traj_start_pose.rpy.rx, traj_start_pose.rpy.ry, traj_start_pose.rpy.rz);
@@ -3800,12 +3730,13 @@ int TestLoadTrajLA(void)
     return 0;
 }
 
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人webapp程序
+#endif
 
 int TestLuaOp(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3842,7 +3773,6 @@ int TestLuaOp(void)
 
 int TestLUAUpDownLoad(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3872,14 +3802,13 @@ int TestLUAUpDownLoad(void)
     return 0;
 }
 
-
-
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人外设
+#endif
 
 int TestGripper(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3948,10 +3877,8 @@ int TestGripper(void)
     return 0;
 }
 
-
 int TestRotGripperState(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -3975,7 +3902,6 @@ int TestRotGripperState(void)
 
 int TestConveyor()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -4008,15 +3934,14 @@ int TestConveyor()
     rtn = robot.ConveyorTrackStart(1);//跟踪开始
     printf("ConveyorTrackStart: %d\n  " , rtn);
 
-    rtn = robot.TrackMoveL("cvrCatchPoint", 1, 0, (float)100.0, (float)0.0, (float)100.0, (float)-1.0, 0, 0);
-    printf("ConveyorTrackMoveL: %d\n  " , rtn);
+    rtn = robot.TrackMoveL(const_cast<char*>("cvrCatchPoint"), 1, 0, (float)100.0, (float)0.0, (float)100.0, (float)-1.0, 0, 0);
+    printf("ConveyorTrackMoveL: %d\n  ", rtn);
 
     rtn = robot.MoveGripper(2, 30, 60, 30, 30000, 0, 0, 0, 50, 50);
    printf("ConveyorTrackMoveL: %d\n  " , rtn);
 
-
-    rtn = robot.TrackMoveL("cvrRaisePoint", 1, 0, (float)100.0, (float)0.0, (float)100.0, (float)-1.0, 0, 0);
-   printf("ConveyorTrackMoveL: %d\n   " , rtn);
+    rtn = robot.TrackMoveL(const_cast<char*>("cvrRaisePoint"), 1, 0, (float)100.0, (float)0.0, (float)100.0, (float)-1.0, 0, 0);
+    printf("ConveyorTrackMoveL: %d\n   ", rtn);
 
     rtn = robot.ConveyorTrackEnd();//传送带跟踪停止
    printf("ConveyorTrackEnd: %d\n " , rtn);
@@ -4038,7 +3963,6 @@ int TestConveyor()
 /// </summary>
 int TestStationaryTrack()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -4112,7 +4036,6 @@ int TestStationaryTrack()
 
 int TestAxleSensor(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -4139,7 +4062,6 @@ int TestAxleSensor(void)
 
 int TestExDevProtocol(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -4160,7 +4082,6 @@ int TestExDevProtocol(void)
 
 void TestSucker()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     uint8_t ctrl[20];
     uint8_t state;
@@ -4211,7 +4132,6 @@ void TestSucker()
 
 int TestAxleGenCom()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -4221,12 +4141,11 @@ int TestAxleGenCom()
         return -1;
     }
     robot.SetReConnectParam(true, 30000, 500);
-    int led_on[6] = { 0xAB, 0xBA, 0x12, 0x01, 0x01, 0x79 };
-    int led_off[6] = { 0xAB, 0xBA, 0x12, 0x01, 0x00, 0x78 };
-    int version[5] = { 0xAB, 0xBA, 0x11, 0x00, 0x76 };
-    int state[6] = { 0xAB, 0xBA, 0x1B, 0x01, 0xAA, 0x2B };
-    int cycleState[6] = { 0xAB, 0xBA, 0x12, 0x01, 0x00, 0x78 };
-    int rcvdata[16] = { 0 };
+    int led_on[6] = {0xAB, 0xBA, 0x12, 0x01, 0x01, 0x79};
+    int led_off[6] = {0xAB, 0xBA, 0x12, 0x01, 0x00, 0x78};
+    int version[5] = {0xAB, 0xBA, 0x11, 0x00, 0x76};
+    int state[6] = {0xAB, 0xBA, 0x1B, 0x01, 0xAA, 0x2B};
+    int rcvdata[16] = {0};
     int ret = 0;
     int cnt = 1;
     JointPos p1Joint(88.708, -86.178, 140.989, -141.825, -89.162, -49.879);
@@ -4270,7 +4189,6 @@ int TestAxleGenCom()
 }
 int TestCtrlOpenLuaOperate()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -4315,7 +4233,6 @@ int TestCtrlOpenLuaOperate()
 
 void TestLaserConfig()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.CloseRPC();
@@ -4348,7 +4265,6 @@ void TestLaserConfig()
 
 void TestLaserRecordAndReplay()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.CloseRPC();
     robot.LoggerInit();
@@ -4399,7 +4315,6 @@ void TestLaserRecordAndReplay()
 
 void TestLasertrack()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot = {};
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -4457,7 +4372,6 @@ void TestLasertrack()
 
 void testLasertrackandExitAxis()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.CloseRPC();
     robot.LoggerInit();
@@ -4517,7 +4431,6 @@ void testLasertrackandExitAxis()
 // Laser record replay + extended axis asynchronous motion + fixed‑point weave
 void TestLaserRecordReplayExaxisWithWave()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot = {};
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -4603,7 +4516,6 @@ void TestLaserRecordReplayExaxisWithWave()
 // Laser record replay + normal weave
 void TestLaserReproduceNormalWeave()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot = {};
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -4674,11 +4586,74 @@ void TestLaserReproduceNormalWeave()
     robot.Sleep(1000);
 }
 
+int TestLasertrackWave()
+{
+    FRRobot robot(false);
+    robot.LoggerInit();
+    robot.SetLoggerLevel(1);
+    robot.SetReConnectParam(true, 30000, 500);
+    int rtn = robot.RPC("192.168.58.2");
+    if (rtn != 0)
+    {
+        printf("robot RPC failed, errcode is %d\n", rtn);
+        return -1;
+    }
+    JointPos startjointPos(-81.758, -109.846, 123.298, -102.831, -85.423, -99.983);
+    DescPose startdescPose(-184.906, 314.881, 49.158, 0.081, 5.064, 19.468);
+
+    JointPos j1(-83.296, -109.024, 128.239, -108.472, -85.441, -101.526);
+    JointPos j2(-66.522, -99.510, 121.805, -112.900, -85.421, -84.698);
+
+    DescPose desc_pos1(-175.533, 313.407, 12.851, 0.081, 5.064, 19.468);
+    DescPose desc_pos2(-286.763, 314.877, 12.771, 0.080, 5.064, 19.468);
+    DescPose offset_pos(0, 0, 0, 0, 0, 0);
+
+    ExaxisPos epos(0, 0, 0, 0);
+
+    int tool = 1;
+    int user = 0;
+    float vel = 2.0f;
+    float acc = 100.0f;
+    float ovl = 100.0f;
+    float oacc = 100.0f;
+    float blendT = -1.0f;
+    float blendR = -1.0f;
+
+    unsigned char flag = 0;
+    unsigned char search = 0;
+    int blendMode = 0;
+    int velAccMode = 0;
+
+    robot.SetSpeed(20);
+
+    rtn = robot.MoveJ(&startjointPos, &startdescPose, tool, user, vel, acc, ovl, &epos, blendT, flag, &offset_pos);
+    printf("movej errcode:%d\n", rtn);
+
+    rtn = robot.MoveJ(&j1, &desc_pos1, tool, user, vel, acc, ovl, &epos, blendT, flag, &offset_pos);
+    printf("movej errcode:%d\n", rtn);
+
+    rtn = robot.WeaveStart(0);
+    printf("WeaveStart rtn is %d\n", rtn);
+
+    robot.LaserTrackingTrackOnOff(1, 6);
+
+    rtn = robot.MoveL(&j2, &desc_pos2, tool, user, vel, acc, ovl, blendR, blendMode, &epos, search, flag, &offset_pos, oacc, velAccMode, 0, 10);
+    printf("movel errcode:%d\n", rtn);
+
+    robot.LaserTrackingTrackOnOff(0, 6);
+
+    rtn = robot.WeaveEnd(0);
+    printf("WeaveEnd rtn is %d\n", rtn);
+
+    robot.CloseRPC();
+    robot.Sleep(100);
+
+    return 0;
+}
 
 
 void TestFieldBusBoard()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     uint8_t type = 0, version = 0, connState = 0;
     uint8_t ctrl[8] = {0};
@@ -4738,12 +4713,15 @@ void TestFieldBusBoard()
 
 int TsetSmarttoolState(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
     int rtn = robot.RPC("192.168.58.2");
+    if(rtn != 0)
+    {
+        return rtn;
+    }
     robot.SetReConnectParam(true, 30000, 500);
 
     while (true)
@@ -4817,7 +4795,6 @@ int TestAxleLua(void)
     robot.ActGripper(2, 1);
     robot.Sleep(2000);
     robot.MoveGripper(2, 1, 10, 100, 50000, 0, 0, 0, 0, 0);
-    int pos = 0;
     while (true)
     {
         robot.GetRobotRealTimeState(&pkg);
@@ -4830,7 +4807,6 @@ int TestAxleLua(void)
 
 int TestDexterousHands()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
@@ -4967,7 +4943,6 @@ int TestDexterousHands()
 int TestFiveDexterousHands()
 {
     // ==================== 1. 初始化与连接 ====================
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
@@ -5113,7 +5088,6 @@ int TestFiveDexterousHands()
 
 int TestGripperWaitMotionDone()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -5185,7 +5159,6 @@ int TestGetGripperMotionDone()
 
 void TestAxleSucker()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -5323,12 +5296,344 @@ void TestAxleSucker()
     robot.Sleep(1000);
 }
 
+#ifdef _MSC_VER
+#pragma endregion
+#pragma region 机器人打磨设备
+#endif
 
+#include <thread>
+#include <iostream>
+#include <chrono>
+
+#include <iostream>
+#include <thread>
+#include <chrono>
+
+void PrintPolishingState10(FRRobot* robot ,const std::string& tag)
+{
+    for (int i = 0; i < 10; ++i)
+    {
+        int polishType = 0, errorCode = 0, actualTorque = 0;
+        double actualPos = 0.0;
+        // 按引用传参，匹配之前接口风格
+        int rtn = robot->GetPolishingState(polishType, errorCode, actualTorque, actualPos);
+
+        std::cout << "[" << tag << "] GetPolishingState[" << i + 1
+            << "] rtn=" << rtn
+            << " type=" << polishType
+            << " err=" << errorCode
+            << " torque=" << actualTorque
+            << " pos=" << actualPos
+            << std::endl;
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+}
+
+/// <summary>
+/// 赛威德(101)打磨测试：开放协议 CtrlDev_SWDPOLISH.lua
+/// 覆盖除 SetPolishPosLimit、SetPolishVelLimit 外的全部打磨接口；值递增循环 5 次，每次间隔 1s，并打印 10 次状态
+/// </summary>
+int TestSWDPolishing()
+{
+    FRRobot robot;
+    robot.LoggerInit();
+    robot.SetLoggerLevel(1);
+    robot.SetReConnectParam(true, 30000, 500);
+    int rtn = robot.RPC("192.168.58.2");
+    if (rtn != 0)
+    {
+        return -1;
+    }
+
+    std::cout << "========== SWD(101) Polishing Test ==========" << std::endl;
+    std::cout << "SetPolishType(101) rtn=" << robot.SetPolishType(101) << std::endl;
+
+    int uploadRtn_SWD = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SWDPOLISH.lua");
+    std::cout << "OpenLuaUpload(CtrlDev_SWDPOLISH.lua) rtn=" << uploadRtn_SWD << std::endl;
+
+    int nameRtn_SWD = robot.SetCtrlOpenLUAName(1, "CtrlDev_SWDPOLISH.lua");
+    std::cout << "SetCtrlOpenLUAName(1,CtrlDev_SWDPOLISH.lua) rtn=" << nameRtn_SWD << std::endl;
+
+    int unloadRtn_SWD = robot.UnloadCtrlOpenLUA(1);
+    std::cout << "UnloadCtrlOpenLUA(1) rtn=" << unloadRtn_SWD << std::endl;
+
+    int loadRtn_SWD = robot.LoadCtrlOpenLUA(1);
+    std::cout << "LoadCtrlOpenLUA(1) rtn=" << loadRtn_SWD << std::endl;
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+
+    std::cout << "PolishingDeviceEnable(1) rtn=" << robot.PolishingDeviceEnable(1) << std::endl;
+    std::cout << "PolishingClearError rtn=" << robot.PolishingClearError() << std::endl;
+    std::cout << "PolishingTorqueSensorReset rtn=" << robot.PolishingTorqueSensorReset() << std::endl;
+
+    for (int i = 0; i < 10; ++i)
+    {
+        int vel = 20 + i * 10;
+        int torque = 5 + i * 5;
+        int pos = 10 + i * 10;
+        int mode = i % 3;
+        int touchForce = 5 + i * 5;
+        int touchTime = 100 + i * 100;
+        int weight = 1000 + i * 1000;
+
+        std::cout << "---- SWD cycle " << (i + 1) << "/10 ----" << std::endl;
+        std::cout << "PolishingSetTargetVelocity(" << vel << ") rtn=" << robot.PolishingSetTargetVelocity(vel) << std::endl;
+        std::cout << "PolishingSetTargetTorque(" << torque << ") rtn=" << robot.PolishingSetTargetTorque(torque) << std::endl;
+        std::cout << "PolishingSetTargetPosition(" << pos << ") rtn=" << robot.PolishingSetTargetPosition(pos) << std::endl;
+        std::cout << "PolishingSetOperationMode(" << mode << ") rtn=" << robot.PolishingSetOperationMode(mode) << std::endl;
+        std::cout << "PolishingSetTargetTouchForce(" << touchForce << ") rtn=" << robot.PolishingSetTargetTouchForce(touchForce) << std::endl;
+        std::cout << "PolishingSetTargetTouchTime(" << touchTime << ") rtn=" << robot.PolishingSetTargetTouchTime(touchTime) << std::endl;
+        std::cout << "PolishingSetWorkPieceWeight(" << weight << ") rtn=" << robot.PolishingSetWorkPieceWeight(weight) << std::endl;
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        PrintPolishingState10(&robot, "SWD");
+    }
+
+    std::cout << "PolishingDeviceEnable(0) rtn=" << robot.PolishingDeviceEnable(0) << std::endl;
+
+    robot.CloseRPC();
+    robot.Sleep(100);
+
+    return 0;
+}
+
+/// <summary>
+/// 舒能(103)打磨测试：开放协议 CtrlDev_SUHNERPOLISH.lua
+/// 覆盖 SetPolishPosLimit、PolishingSetTargetTorque、PolishingSetWorkPieceWeight、GetPolishingState
+/// </summary>
+int TestSUHNERPolishing()
+{
+    FRRobot robot;
+    robot.LoggerInit();
+    robot.SetLoggerLevel(1);
+    robot.SetReConnectParam(true, 30000, 500);
+    int rtn = robot.RPC("192.168.58.2");
+    if (rtn != 0)
+    {
+        return -1;
+    }
+
+    std::cout << "========== SHUNER(103) Polishing Test ==========" << std::endl;
+    std::cout << "SetPolishType(103) rtn=" << robot.SetPolishType(103) << std::endl;
+
+    int uploadRtn_SHUNER = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_SUHNERPOLISH.lua");
+    std::cout << "OpenLuaUpload(CtrlDev_SHUNERPOLISH.lua) rtn=" << uploadRtn_SHUNER << std::endl;
+
+    int nameRtn_SHUNER = robot.SetCtrlOpenLUAName(1, "CtrlDev_SUHNERPOLISH.lua");
+    std::cout << "SetCtrlOpenLUAName(1,CtrlDev_SHUNERPOLISH.lua) rtn=" << nameRtn_SHUNER << std::endl;
+
+    int unloadRtn_SHUNER = robot.UnloadCtrlOpenLUA(1);
+    std::cout << "UnloadCtrlOpenLUA(1) rtn=" << unloadRtn_SHUNER << std::endl;
+
+    int loadRtn_SHUNER = robot.LoadCtrlOpenLUA(1);
+    std::cout << "LoadCtrlOpenLUA(1) rtn=" << loadRtn_SHUNER << std::endl;
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+
+    for (int i = 0; i < 10; ++i)
+    {
+        int minPos = -50 - i * 10;
+        int maxPos = 50 + i * 10;
+        int torque = 5 + i * 5;
+        int weight = 1000 + i * 1000;
+
+        std::cout << "---- SHUNER cycle " << (i + 1) << "/10 ----" << std::endl;
+        std::cout << "SetPolishPosLimit(" << minPos << "," << maxPos << ") rtn=" << robot.SetPolishPosLimit(minPos, maxPos) << std::endl;
+        std::cout << "PolishingSetTargetTorque(" << torque << ") rtn=" << robot.PolishingSetTargetTorque(torque) << std::endl;
+        std::cout << "PolishingSetWorkPieceWeight(" << weight << ") rtn=" << robot.PolishingSetWorkPieceWeight(weight) << std::endl;
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        PrintPolishingState10(&robot, "SHUNER");
+    }
+
+    robot.CloseRPC();
+    robot.Sleep(100);
+
+    return 0;
+}
+
+/// <summary>
+/// 法奥(104)打磨测试：开放协议 CtrlDev_FAIRINOPOLISH.lua
+/// 覆盖 PolishingDeviceEnable、PolishingClearError、PolishingSetOperationMode(0/1/2)、
+/// SetPolishVelLimit、SetPolishPosLimit、PolishingSetTargetTorque、PolishingSetWorkPieceWeight、GetPolishingState
+/// </summary>
+int TestFAIRINOPolishing()
+{
+    FRRobot robot;
+    robot.LoggerInit();
+    robot.SetLoggerLevel(1);
+    robot.SetReConnectParam(true, 30000, 500);
+    int rtn = robot.RPC("192.168.58.2");
+    if (rtn != 0)
+    {
+        return -1;
+    }
+
+    std::cout << "========== FAIRINO(104) Polishing Test ==========" << std::endl;
+    std::cout << "SetPolishType(104) rtn=" << robot.SetPolishType(104) << std::endl;
+
+    int uploadRtn_FAIRINO = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+    std::cout << "OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn=" << uploadRtn_FAIRINO << std::endl;
+
+    int nameRtn_FAIRINO = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+    std::cout << "SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn=" << nameRtn_FAIRINO << std::endl;
+
+    int unloadRtn_FAIRINO = robot.UnloadCtrlOpenLUA(1);
+    std::cout << "UnloadCtrlOpenLUA(1) rtn=" << unloadRtn_FAIRINO << std::endl;
+
+    int loadRtn_FAIRINO = robot.LoadCtrlOpenLUA(1);
+    std::cout << "LoadCtrlOpenLUA(1) rtn=" << loadRtn_FAIRINO << std::endl;
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+
+    std::cout << "PolishingDeviceEnable(1) rtn=" << robot.PolishingDeviceEnable(1) << std::endl;
+    std::cout << "PolishingClearError rtn=" << robot.PolishingClearError() << std::endl;
+
+    for (int i = 0; i < 5; ++i)
+    {
+        int mode = i % 3;
+        int velLmt = 50 + i * 10;
+        int minPos = i * 10;
+        int maxPos = i * 1000;
+        int torque = 5 + i * 5;
+        int weight = 1000 + i * 1000;
+
+        std::cout << "---- FAIRINO cycle " << (i + 1) << "/5 ----" << std::endl;
+        std::cout << "PolishingSetOperationMode(" << mode << ") rtn=" << robot.PolishingSetOperationMode(mode) << std::endl;
+        std::cout << "SetPolishVelLimit(" << velLmt << ") rtn=" << robot.SetPolishVelLimit(velLmt) << std::endl;
+        std::cout << "SetPolishPosLimit(" << minPos << "," << maxPos << ") rtn=" << robot.SetPolishPosLimit(minPos, maxPos) << std::endl;
+        std::cout << "PolishingSetTargetTorque(" << torque << ") rtn=" << robot.PolishingSetTargetTorque(torque) << std::endl;
+        std::cout << "PolishingSetWorkPieceWeight(" << weight << ") rtn=" << robot.PolishingSetWorkPieceWeight(weight) << std::endl;
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        PrintPolishingState10(&robot, "FAIRINO");
+    }
+
+    std::cout << "PolishingDeviceEnable(0) rtn=" << robot.PolishingDeviceEnable(0) << std::endl;
+
+    robot.CloseRPC();
+    robot.Sleep(100);
+
+    return 0;
+}
+
+/// <summary>
+/// FR 打磨联动测试（基于现场 Lua）：模式2 + 使能 + 清错 + 工件质量2000 +
+/// 位置限制0~30000 + 速度限制500，MoveJ 到起始点后在两点间往复，
+/// 往复过程中切换目标接触力 50/100（原 Lua 为无限循环，本用例限定 5 次）。
+/// </summary>
+int FRpolishtest()
+{
+    FRRobot robot;
+    robot.LoggerInit();
+    robot.SetLoggerLevel(1);
+    robot.SetReConnectParam(true, 30000, 500);
+    int rtn = robot.RPC("192.168.58.2");
+    if (rtn != 0)
+    {
+        return -1;
+    }
+
+    std::cout << "========== FR Polish Test (Fairino 104) ==========" << std::endl;
+    std::cout << "SetPolishType(104) rtn=" << robot.SetPolishType(104) << std::endl;
+
+    int uploadRtn_FR = robot.OpenLuaUpload("D://zUP/openlua/CtrlDev_FAIRINOPOLISH.lua");
+    std::cout << "OpenLuaUpload(CtrlDev_FAIRINOPOLISH.lua) rtn=" << uploadRtn_FR << std::endl;
+
+    int nameRtn_FR = robot.SetCtrlOpenLUAName(1, "CtrlDev_FAIRINOPOLISH.lua");
+    std::cout << "SetCtrlOpenLUAName(1,CtrlDev_FAIRINOPOLISH.lua) rtn=" << nameRtn_FR << std::endl;
+
+    int unloadRtn_FR = robot.UnloadCtrlOpenLUA(1);
+    std::cout << "UnloadCtrlOpenLUA(1) rtn=" << unloadRtn_FR << std::endl;
+
+    int loadRtn_FR = robot.LoadCtrlOpenLUA(1);
+    std::cout << "LoadCtrlOpenLUA(1) rtn=" << loadRtn_FR << std::endl;
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+
+    std::cout << "PolishingSetOperationMode(2) rtn=" << robot.PolishingSetOperationMode(2) << std::endl;
+    std::cout << "PolishingDeviceEnable(1) rtn=" << robot.PolishingDeviceEnable(1) << std::endl;
+    std::cout << "PolishingClearError rtn=" << robot.PolishingClearError() << std::endl;
+    std::cout << "PolishingSetWorkPieceWeight(2000) rtn=" << robot.PolishingSetWorkPieceWeight(2000) << std::endl;
+    std::cout << "SetPolishPosLimit(0,30000) rtn=" << robot.SetPolishPosLimit(0, 30000) << std::endl;
+    std::cout << "SetPolishVelLimit(500) rtn=" << robot.SetPolishVelLimit(500) << std::endl;
+
+    ExaxisPos exaxisPos(0, 0, 0, 0);
+    DescPose offdese(0, 0, 0, 0, 0, 0);
+
+    JointPos startJoint(-148.746, -86.272, -108.480, -68.658, 89.742, 102.035);
+    DescPose startDesc(-467.351, -130.931, 387.750, 178.872, 6.499, 19.140);
+    std::cout << "MoveJ(start) rtn="
+        << robot.MoveJ(&startJoint, &startDesc, 0, 0, 100, 100, 100, &exaxisPos, -1, 0, &offdese)
+        << std::endl;
+    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+
+    JointPos jointA(-146.636, -97.830, -111.163, -55.043, 89.964, 102.031);
+    DescPose descA(-502.134, -174.794, 292.532, 178.788, 5.840, 21.269);
+
+    JointPos jointB(-172.690, -94.246, -114.619, -57.090, 90.254, 75.999);
+    DescPose descB(-499.011, 66.706, 292.403, -179.266, 3.986, 21.345);
+
+    const int cycleCount = 1000;
+    int finishedCycles = 0;
+
+    std::thread motion([&]()
+        {
+            for (int i = 0; i < cycleCount; ++i)
+            {
+                std::cout << "---- FR cycle " << (i + 1) << "/" << cycleCount << " ----" << std::endl;
+
+                std::cout << "PolishingSetTargetTorque(50) rtn=" << robot.PolishingSetTargetTorque(50) << std::endl;
+                std::cout << "MoveL(A) rtn="
+                    << robot.MoveL(&jointA, &descA, 0, 0, 100, 100, 100, -1, -1, &exaxisPos, 0, 0, &offdese, 100, 0, 0, 10)
+                    << std::endl;
+
+                std::cout << "PolishingSetTargetTorque(100) rtn=" << robot.PolishingSetTargetTorque(100) << std::endl;
+                std::cout << "MoveL(B) rtn="
+                    << robot.MoveL(&jointB, &descB, 0, 0, 100, 100, 100, -1, -1, &exaxisPos, 0, 0, &offdese, 100, 0, 0, 10)
+                    << std::endl;
+
+                finishedCycles = i + 1;
+            }
+        });
+
+    int pType = 0;
+    int pErr = 0;
+    int pTorque = 0;
+    double pPos = 0.0;
+
+    while (motion.joinable())
+    {
+        int stRtn = robot.GetPolishingState(pType, pErr, pTorque, pPos);
+        std::cout << "[state] cycle=" << finishedCycles << "/" << cycleCount
+            << " rtn=" << stRtn
+            << " type=" << pType
+            << " err=" << pErr
+            << " torque=" << pTorque
+            << " pos=" << pPos << std::endl;
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+    motion.join();
+
+    std::cout << "FRpolishtest finished: cycles=" << finishedCycles << "/" << cycleCount << std::endl;
+    std::cout << "PolishingDeviceEnable(0) rtn=" << robot.PolishingDeviceEnable(0) << std::endl;
+
+    robot.CloseRPC();
+    robot.Sleep(100);
+
+    return 0;
+}
+
+
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人力控
+#endif
+
 int TestFTInit(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -5342,7 +5647,6 @@ int TestFTInit(void)
     int device = 0;
     int softversion = 0;
     int bus = 1;
-    int index = 1;
     robot.FT_SetConfig(company, device, softversion, bus);
     robot.Sleep(1000);
     robot.FT_GetConfig(&company, &device, &softversion, &bus);
@@ -5372,7 +5676,6 @@ int TestFTInit(void)
     printf("the FT load is %lf, %lf %lf %lf\n", weight, x, y, z);
     robot.SetForceSensorPayload(0);
     robot.SetForceSensorPayloadCog(0, 0, 0);
-    double computeWeight = 0;
     DescTran tran = {};
     robot.ForceSensorAutoComputeLoad(weight, tran);
     cout << "the result is weight " << weight << " pos is " << tran.x << " " << tran.y << " " << tran.z << endl;
@@ -5382,7 +5685,6 @@ int TestFTInit(void)
 
 int TestFTLoadCompute(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -5396,7 +5698,6 @@ int TestFTLoadCompute(void)
     int device = 0;
     int softversion = 0;
     int bus = 1;
-    int index = 1;
     robot.FT_SetConfig(company, device, softversion, bus);
     robot.Sleep(1000);
     robot.FT_GetConfig(&company, &device, &softversion, &bus);
@@ -5436,8 +5737,7 @@ int TestFTLoadCompute(void)
     robot.Sleep(1000);
     robot.FT_PdCogIdenRecord(11, 3);
     robot.Sleep(1000);
-    DescTran cog;
-    memset(&cog, 0, sizeof(DescTran));
+    DescTran cog = {};
     robot.FT_PdCogIdenCompute(&cog);
     printf("cog:%f,%f,%f\n", cog.x, cog.y, cog.z);
     robot.CloseRPC();
@@ -5446,7 +5746,6 @@ int TestFTLoadCompute(void)
 
 int TestFTGuard(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -5460,7 +5759,6 @@ int TestFTGuard(void)
     int device = 0;
     int softversion = 0;
     int bus = 1;
-    int index = 1;
     robot.FT_SetConfig(company, device, softversion, bus);
     robot.Sleep(1000);
     robot.FT_GetConfig(&company, &device, &softversion, &bus);
@@ -5475,10 +5773,10 @@ int TestFTGuard(void)
     robot.Sleep(1000);
     robot.FT_SetZero(1);
     uint8_t sensor_id = 1;
-    uint8_t select[6] = { 1,1,1,1,1,1 };
-    float max_threshold[6] = { 20.0,20.0,20.0,20.0,20.0,20.0 };
-    float min_threshold[6] = { 5.0,5.0,5.0,5.0,5.0,5.0 };
-    ForceTorque ft = {0.0};
+    uint8_t select[6] = {1, 1, 1, 1, 1, 1};
+    float max_threshold[6] = {20.0, 20.0, 20.0, 20.0, 20.0, 20.0};
+    float min_threshold[6] = {5.0, 5.0, 5.0, 5.0, 5.0, 5.0};
+    ForceTorque ft = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     DescPose desc_p1(-419.524, -13.000, 351.569, -178.118, 0.314, 3.833);
     DescPose desc_p2(-321.222, 185.189, 335.520, -179.030, -1.284, -29.869);
     DescPose desc_p3(-327.622, 402.230, 320.402, -178.067, 2.127, -46.207);
@@ -5493,7 +5791,6 @@ int TestFTGuard(void)
 
 int TestFTControlWithAdjustCoeff(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -5510,20 +5807,17 @@ int TestFTControlWithAdjustCoeff(void)
     uint8_t ILC_sign = 0;
     float max_dis = 1000.0;
     float max_ang = 20;
-    ForceTorque ft = { 0.0 };
+    ForceTorque ft = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     ExaxisPos epos(0, 0, 0, 0);
     JointPos j1(80.765, -98.795, 106.548, -97.734, -89.999, 94.842);
     JointPos j2(43.067, -84.429, 92.620, -98.175, -90.011, 57.144);
     DescPose desc_p1(5.009, -547.463, 262.053, -179.999, -0.019, 75.923);
     DescPose desc_p2(-347.966, -547.463, 262.048, -180.000, -0.019, 75.923);
     DescPose offset_pos(0, 0, 0, 0, 0, 0);
-    double M[2] = { 2.0, 2.0 };
-    double B[2] = { 15.0, 15.0 };
-    double threshold[2] = { 1.0, 1.0 };
-    double adjustCoeff[2] = { 1.0, 0.8 };
-    double polishRadio = 0.0;
-    int filter_Sign = 0;
-    int posAdapt_sign = 1;
+    double M[2] = {2.0, 2.0};
+    double B[2] = {15.0, 15.0};
+    double threshold[2] = {1.0, 1.0};
+    double adjustCoeff[2] = {1.0, 0.8};
     ft.fz = -10.0;
     robot.MoveL(&desc_p1, 1, 0, 100, 100, 100, -1, 0, &epos, 0, 0, &offset_pos);
     robot.MoveL(&desc_p2, 1, 0, 100, 100, 100, -1, 0, &epos, 0, 0, &offset_pos);
@@ -5543,7 +5837,6 @@ int TestFTControlWithAdjustCoeff(void)
 
 int TestFTSearch(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
@@ -5559,7 +5852,6 @@ int TestFTSearch(void)
     int device = 0;
     int softversion = 0;
     int bus = 1;
-    int index = 1;
 
     robot.FT_SetConfig(company, device, softversion, bus);
     robot.Sleep(1000);
@@ -5595,20 +5887,12 @@ int TestFTSearch(void)
     float t = 60000.0; //最大探索时间，单位ms
     float vmax = 3.0; //线速度最大值，单位mm/s
 
-    //直线插入参数
-    float force_goal = 20.0;  //力或力矩阈值（0~100），单位N或Nm
-    float lin_v = 0.0; //直线速度，单位mm/s
-    float lin_a = 0.0; //直线加速度，单位mm/s^2,暂不使用
-    float disMax = 100.0; //最大插入距离，单位mm
-    uint8_t linorn = 1; //插入方向，1-正方向，2-负方向
-
-    //旋转插入参数
-    float angVelRot = 2.0;  //旋转角速度，单位°/s
-    float forceInsertion = 1.0; //力或力矩阈值（0~100），单位N或Nm
-    int angleMax = 45; //最大旋转角度，单位°
-    uint8_t orn = 1; //力的方向，1-fz,2-mz
-    float angAccmax = 0.0; //最大旋转角加速度，单位°/s^2,暂不使用
-    uint8_t rotorn = 1; //旋转方向，1-顺时针，2-逆时针
+    // 直线插入参数
+    float force_goal = 20.0; // 力或力矩阈值（0~100），单位N或Nm
+    float lin_v = 0.0;       // 直线速度，单位mm/s
+    float lin_a = 0.0;       // 直线加速度，单位mm/s^2,暂不使用
+    float disMax = 100.0;    // 最大插入距离，单位mm
+    uint8_t linorn = 1;      // 插入方向，1-正方向，2-负方向
 
     uint8_t select1[6] = { 0,0,1,1,1,0 }; //六个自由度选择[fx,fy,fz,mx,my,mz]，0-不生效，1-生效
     ft.fz = -10.0;
@@ -5655,17 +5939,16 @@ int TestRotInsert()
     }
     robot.SetReConnectParam(true, 30000, 500);
 
-    float forceInsertion = 5.0; //力或力矩阈值（0~100），单位N或Nm
-    int angleMax = 300; //最大旋转角度，单位°
-    uint8_t orn = 1; //力的方向，1-fz,2-mz
-    float angAccmax = 0; //最大旋转角加速度，单位°/s^2,暂不使用
-    uint8_t status = 1;  //恒力控制开启标志，0-关，1-开
-    int sensor_num = 11; //力传感器编号
-    float gain[6] = { 0.0001f,0.0f,0.0f,0.0f,0.0f,0.0f };  //最大阈值
-    uint8_t adj_sign = 0;  //自适应启停状态，0-关闭，1-开启
-    uint8_t ILC_sign = 0;  //ILC控制启停状态，0-停止，1-训练，2-实操
-    float max_dis = 1000.0;  //最大调整距离
-    float max_ang = 20.0;  //最大调整角度
+    float forceInsertion = 5.0;                              // 力或力矩阈值（0~100），单位N或Nm
+    int angleMax = 300;                                      // 最大旋转角度，单位°
+    uint8_t orn = 1;                                         // 力的方向，1-fz,2-mz
+    float angAccmax = 0;                                     // 最大旋转角加速度，单位°/s^2,暂不使用
+    int sensor_num = 11;                                     // 力传感器编号
+    float gain[6] = {0.0001f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}; // 最大阈值
+    uint8_t adj_sign = 0;                                    // 自适应启停状态，0-关闭，1-开启
+    uint8_t ILC_sign = 0;                                    // ILC控制启停状态，0-停止，1-训练，2-实操
+    float max_dis = 1000.0;                                  // 最大调整距离
+    float max_ang = 20.0;                                    // 最大调整角度
     ForceTorque ft;
     memset(&ft, 0, sizeof(ForceTorque));
     int rcs = 0;  //参考坐标系，0-工具坐标系，1-基坐标系
@@ -5683,7 +5966,6 @@ int TestRotInsert()
     uint8_t select3[6] = { 0,0,1,0,0,0 };  //六个自由度选择[fx,fy,fz,mx,my,mz]，0-不生效，1-生效
     ft.fz = -5.0;
     gain[0] = 0.0001f;
-    status = 1;
     robot.FT_Control(1, sensor_num, select3, &ft, gain, adj_sign, ILC_sign, max_dis, max_ang, 0, 0, 0);
     rtn = robot.FT_LinInsertion(rcs, 10, 1, 1, 100, 1);
     printf("FT_LinInsertion rtn is %d\n", rtn);
@@ -5707,7 +5989,6 @@ int TestRotInsert()
 
 int TestSurface(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
@@ -5723,7 +6004,6 @@ int TestSurface(void)
     int device = 0;
     int softversion = 0;
     int bus = 1;
-    int index = 1;
 
     robot.FT_SetConfig(company, device, softversion, bus);
     robot.Sleep(1000);
@@ -5790,7 +6070,6 @@ int TestSurface(void)
 
 int TestCompliance(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
@@ -5806,7 +6085,6 @@ int TestCompliance(void)
     int device = 0;
     int softversion = 0;
     int bus = 1;
-    int index = 1;
 
     robot.FT_SetConfig(company, device, softversion, bus);
     robot.Sleep(1000);
@@ -5869,7 +6147,6 @@ int TestCompliance(void)
 
 int TestEndForceDragCtrl(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
@@ -5905,7 +6182,6 @@ int TestEndForceDragCtrl(void)
 
 int TestForceAndJointImpedance(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
 
     robot.LoggerInit();
@@ -5936,7 +6212,6 @@ int TestForceAndJointImpedance(void)
 
 int TestIdentify(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -5952,8 +6227,7 @@ int TestIdentify(void)
     retval = robot.LoadIdentifyDynVarInit();
     printf("LoadIdentifyDynVarInit retval is: %d \n", retval);
     JointPos posJ = {};
-    DescPose posDec = {};
-    float joint_toq[6] = { 0.0 };
+    float joint_toq[6] = {0.0};
     robot.GetActualJointPosDegree(0, &posJ);
     posJ.jPos[1] = posJ.jPos[1] + 10;
     robot.GetJointTorques(0, joint_toq);
@@ -5967,8 +6241,7 @@ int TestIdentify(void)
     printf("LoadIdentifyMain retval is: %d \n", retval);
     double gain[12] = { 0,0.05,0,0,0,0,0,0.02,0,0,0,0 };
     double weight = 0;
-    DescTran load_pos;
-    memset(&load_pos, 0, sizeof(DescTran));
+    DescTran load_pos = {};
     retval = robot.LoadIdentifyGetResult(gain, &weight, &load_pos);
     printf("LoadIdentifyGetResult retval is: %d ; weight is %f cog is %f %f %f \n", retval, weight, load_pos.x, load_pos.y, load_pos.z);
     robot.CloseRPC();
@@ -5977,7 +6250,6 @@ int TestIdentify(void)
 
 int TestImpedanceControl()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.CloseRPC();
     robot.LoggerInit();
@@ -5999,7 +6271,6 @@ int TestImpedanceControl()
     float vel = 100.0;
     float acc = 200.0;
     float ovl = 100.0;
-    float blendT = -1.0;
     float blendR = -1.0;
     uint8_t flag = 0;
     uint8_t search = 0;
@@ -6041,7 +6312,6 @@ int TestImpedanceControl()
 
 int TestFTStrategy()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6104,12 +6374,13 @@ int TestFTStrategy()
     return 0;
 }
 
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 扩展轴
+#endif
 
 int Test485Auxservo(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6159,7 +6430,6 @@ int Test485Auxservo(void)
     retval = robot.AuxServoEnable(1, 0);
     std::cout << "AuxServoEnable disenable " << retval << std::endl;
     robot.Sleep(1000);
-    int servoerrcode = 0;
     int servoErrCode;
     int servoState;
     double servoPos;
@@ -6198,7 +6468,6 @@ int Test485Auxservo(void)
 
 int TestUDPAxis(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6274,7 +6543,6 @@ int TestUDPAxis(void)
 
 int TestUDPAxisMove(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6308,7 +6576,6 @@ int TestUDPAxisMove(void)
 
 int testSyncMoveJ()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6374,7 +6641,6 @@ int testSyncMoveJ()
 
 int testSyncMoveL()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6444,7 +6710,6 @@ int testSyncMoveL()
 
 int testSyncMoveC()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6512,7 +6777,6 @@ int testSyncMoveC()
 
 int TestUDPAxisCalib(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6624,7 +6888,6 @@ int TestUDPAxisCalib(void)
 
 int TestAuxDOAO(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6657,7 +6920,7 @@ int TestAuxDOAO(void)
     for (int i = 0; i < 20; i++)
     {
         bool curValue = false;
-        int rtn = robot.GetAuxDI(i, false, curValue);
+        robot.GetAuxDI(i, false, curValue);
         cout << "DI" << i << "  " << curValue << endl;
     }
     int curValue = -1;
@@ -6671,12 +6934,13 @@ int TestAuxDOAO(void)
     return 0;
 }
 
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 机器人焊接
+#endif
 
 int TestWireSearch(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6690,51 +6954,51 @@ int TestWireSearch(void)
     robot.SetToolCoord(1, &toolCoord, 0, 0, 1, 0);
     DescPose wobjCoord(0, 0, 0, 0, 0, 0);
     robot.SetWObjCoord(1, &wobjCoord, 0);
-    int rtn0, rtn1, rtn2 = 0;
-    ExaxisPos exaxisPos = { 0, 0, 0, 0 };
-    DescPose offdese = { 0, 0, 0, 0, 0, 0 };
-    DescPose descStart = { 441.901, 416.508, -51.979, -179.234, 0.718, -115.305 };
-    JointPos jointStart = { -146.22, -60.551, 104.859, -135.317, -90.289, 59.088};
-    DescPose descEnd = { 441.901, 615.317, -51.979, -179.234, 0.718, -115.305 };
-    JointPos jointEnd = { -133.22, -44.193, 74.934, -121.661, -90.509, 72.087 };
+
+    ExaxisPos exaxisPos = {0, 0, 0, 0};
+    DescPose offdese = {0, 0, 0, 0, 0, 0};
+    DescPose descStart = {441.901, 416.508, -51.979, -179.234, 0.718, -115.305};
+    JointPos jointStart = {-146.22, -60.551, 104.859, -135.317, -90.289, 59.088};
+    DescPose descEnd = {441.901, 615.317, -51.979, -179.234, 0.718, -115.305};
+    JointPos jointEnd = {-133.22, -44.193, 74.934, -121.661, -90.509, 72.087};
     robot.MoveL(&jointStart, &descStart, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese);
     robot.MoveL(&jointEnd, &descEnd, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese);
-    DescPose descREF0A = { 406.638, 347.992, -51.925, -179.229, 0.725, -115.305 };
-    JointPos jointREF0A = { -150.307, -67.812, 117.086, -140.31, -90.216,  55 };
-    DescPose descREF0B = { 406.638, 403.815, -51.925, -179.229, 0.725, -115.305 };
-    JointPos jointREF0B = { -145.285, -63.993, 110.76, -137.771, -90.305,  60.021 };
-    DescPose descREF1A = { 361.731, 357.024, -51.985, -179.235, 0.717, -115.304 };
-    JointPos jointREF1A = { -146.785, -70.516, 121.407, -141.902, -90.278, 58.521 };
-    DescPose descREF1B = { 361.731, 399.681, -51.985, -179.235, 0.717, -115.304 };
-    JointPos jointREF1B = { -142.858, -67.39, 116.395, -139.995, -90.347, 62.449 };
-    rtn0 = robot.WireSearchStart(0, 10, 100, 0, 10, 100, 0);
-    robot.MoveL(&jointREF0A, &descREF0A, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese); //起点
-    robot.MoveL(&jointREF0B, &descREF0B, 1, 1, 100, 100, 100, -1, &exaxisPos, 1, 0, &offdese); //方向点
-    rtn1 = robot.WireSearchWait("REF0");
-    rtn2 = robot.WireSearchEnd(0, 10, 100, 0, 10, 100, 0);
-    rtn0 = robot.WireSearchStart(0, 10, 100, 0, 10, 100, 0);
-    robot.MoveL(&jointREF1A, &descREF1A, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese); //起点
-    robot.MoveL(&jointREF1B, &descREF1B, 1, 1, 100, 100, 100, -1, &exaxisPos, 1, 0, &offdese); //方向点
-    rtn1 = robot.WireSearchWait("REF1");
-    rtn2 = robot.WireSearchEnd(0, 10, 100, 0, 10, 100, 0);
+    DescPose descREF0A = {406.638, 347.992, -51.925, -179.229, 0.725, -115.305};
+    JointPos jointREF0A = {-150.307, -67.812, 117.086, -140.31, -90.216, 55};
+    DescPose descREF0B = {406.638, 403.815, -51.925, -179.229, 0.725, -115.305};
+    JointPos jointREF0B = {-145.285, -63.993, 110.76, -137.771, -90.305, 60.021};
+    DescPose descREF1A = {361.731, 357.024, -51.985, -179.235, 0.717, -115.304};
+    JointPos jointREF1A = {-146.785, -70.516, 121.407, -141.902, -90.278, 58.521};
+    DescPose descREF1B = {361.731, 399.681, -51.985, -179.235, 0.717, -115.304};
+    JointPos jointREF1B = {-142.858, -67.39, 116.395, -139.995, -90.347, 62.449};
+    robot.WireSearchStart(0, 10, 100, 0, 10, 100, 0);
+    robot.MoveL(&jointREF0A, &descREF0A, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese); // 起点
+    robot.MoveL(&jointREF0B, &descREF0B, 1, 1, 100, 100, 100, -1, &exaxisPos, 1, 0, &offdese); // 方向点
+    robot.WireSearchWait("REF0");
+    robot.WireSearchEnd(0, 10, 100, 0, 10, 100, 0);
+    robot.WireSearchStart(0, 10, 100, 0, 10, 100, 0);
+    robot.MoveL(&jointREF1A, &descREF1A, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese); // 起点
+    robot.MoveL(&jointREF1B, &descREF1B, 1, 1, 100, 100, 100, -1, &exaxisPos, 1, 0, &offdese); // 方向点
+    robot.WireSearchWait("REF1");
+    robot.WireSearchEnd(0, 10, 100, 0, 10, 100, 0);
 
     robot.Sleep(5000);
 
-    rtn0 = robot.WireSearchStart(0, 10, 100, 0, 10, 100, 0);
-    robot.MoveL(&jointREF0A, &descREF0A, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese); //起点
-    robot.MoveL(&jointREF0B, &descREF0B, 1, 1, 100, 100, 100, -1, &exaxisPos, 1, 0, &offdese); //方向点
-    rtn1 = robot.WireSearchWait("RES0");
-    rtn2 = robot.WireSearchEnd(0, 10, 100, 0, 10, 100, 0);
-    rtn0 = robot.WireSearchStart(0, 10, 100, 0, 10, 100, 0);
-    robot.MoveL(&jointREF1A, &descREF1A, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese); //起点
-    robot.MoveL(&jointREF1B, &descREF1B, 1, 1, 100, 100, 100, -1, &exaxisPos, 1, 0, &offdese); //方向点
-    rtn1 = robot.WireSearchWait("RES1");
-    rtn2 = robot.WireSearchEnd(0, 10, 100, 0, 10, 100, 0);
-    vector <string> varNameRef = { "REF0", "REF1", "#", "#", "#", "#" };
-    vector <string> varNameRes = { "RES0", "RES1", "#", "#", "#", "#" };
+    robot.WireSearchStart(0, 10, 100, 0, 10, 100, 0);
+    robot.MoveL(&jointREF0A, &descREF0A, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese); // 起点
+    robot.MoveL(&jointREF0B, &descREF0B, 1, 1, 100, 100, 100, -1, &exaxisPos, 1, 0, &offdese); // 方向点
+    robot.WireSearchWait("RES0");
+    robot.WireSearchEnd(0, 10, 100, 0, 10, 100, 0);
+    robot.WireSearchStart(0, 10, 100, 0, 10, 100, 0);
+    robot.MoveL(&jointREF1A, &descREF1A, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese); // 起点
+    robot.MoveL(&jointREF1B, &descREF1B, 1, 1, 100, 100, 100, -1, &exaxisPos, 1, 0, &offdese); // 方向点
+    robot.WireSearchWait("RES1");
+    robot.WireSearchEnd(0, 10, 100, 0, 10, 100, 0);
+    vector<string> varNameRef = {"REF0", "REF1", "#", "#", "#", "#"};
+    vector<string> varNameRes = {"RES0", "RES1", "#", "#", "#", "#"};
     int offectFlag = 0;
-    DescPose offectPos = { 0, 0, 0, 0, 0, 0 };
-    rtn0 = robot.GetWireSearchOffset(0, 0, varNameRef, varNameRes, offectFlag, offectPos);
+    DescPose offectPos = {0, 0, 0, 0, 0, 0};
+    robot.GetWireSearchOffset(0, 0, varNameRef, varNameRes, offectFlag, offectPos);
     printf("offset is %f %f %f\n", offectPos.tran.x, offectPos.tran.y, offectPos.tran.z);
     robot.PointsOffsetEnable(0, &offectPos);
     robot.MoveL(&jointStart, &descStart, 1, 1, 100, 100, 100, -1, &exaxisPos, 0, 0, &offdese);
@@ -6746,7 +7010,6 @@ int TestWireSearch(void)
 
 int TestSetWeldParam(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6829,7 +7092,6 @@ int TestSetWeldParam(void)
 
 int TestWeaveWithSwing()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6877,9 +7139,59 @@ int TestWeaveWithSwing()
     return 0;
 }
 
+int TestWeaveRotAngle()
+{
+    FRRobot robot;
+    robot.LoggerInit();
+    robot.SetLoggerLevel(1);
+    robot.SetReConnectParam(true, 30000, 500);
+    int rtn = robot.RPC("192.168.58.2");
+    if (rtn != 0)
+    {
+        return -1;
+    }
+
+    robot.WeaveSetPara(0, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 0.000000, 0.000000, 0.000000, 0.000000);
+    robot.WeaveSetPara(1, 0, 1.000000, 0, 5.000000, 0.000000, 0.000000, 0, 0, 0, 0, 0, 30.000000, 30.000000, 0.000000, 0.000000);
+
+
+    JointPos j1(-90.290, -102.484, 112.203, -99.719, -90.000, -0.290);
+    JointPos j2(-79.122, -84.761, 95.701, -100.939, -90.000, 10.878);
+    JointPos j3(-101.771, -90.013, 101.215, -101.202, -90.000, -11.771);
+    DescPose desc_pos1(-100.002, 400.001, 300.004, -180.000, 0.000, 0.000);
+    DescPose desc_pos2(-199.977, 499.972, 299.998, 179.999, 0.000, 0.000);
+    DescPose desc_pos3(-0.026, 499.977, 300.000, -180.000, 0.000, -0.000);
+    DescPose offset_pos(0, 0, 0, 0, 0, 0);
+    ExaxisPos epos(0, 0, 0, 0);
+    int tool = 1;
+    int user = 0;
+    float vel = 100.0;
+    float acc = 100.0;
+    float ovl = 20.0;
+    float oacc = 100.0;
+    float blendT = -1.0;
+    float blendR = -1.0;
+    uint8_t flag = 0;
+    int velAccMode = 0;
+    robot.SetSpeed(10);
+    rtn = robot.MoveJ(&j1, &desc_pos1, tool, user, vel, acc, ovl, &epos, blendT, flag, &offset_pos);
+    robot.WeaveStart(0);
+    rtn = robot.MoveC(&j2, &desc_pos2, tool, user, vel, acc, &epos, flag, &offset_pos, &j3, &desc_pos3, tool, user, vel, acc, &epos, flag, &offset_pos, ovl, blendR, oacc, velAccMode);
+    robot.WeaveEnd(0);
+
+    rtn = robot.MoveJ(&j1, &desc_pos1, tool, user, vel, acc, ovl, &epos, blendT, flag, &offset_pos);
+    robot.WeaveStart(1);
+    rtn = robot.MoveC(&j2, &desc_pos2, tool, user, vel, acc, &epos, flag, &offset_pos, &j3, &desc_pos3, tool, user, vel, acc, &epos, flag, &offset_pos, ovl, blendR, oacc, velAccMode);
+    robot.WeaveEnd(1);
+
+    robot.CloseRPC();
+    robot.Sleep(100);
+
+    return 0;
+}
+
 int TestWelding(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6921,7 +7233,6 @@ int TestWelding(void)
 
 int TestSegWeld(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6952,7 +7263,6 @@ int TestSegWeld(void)
 
 int TestWeave(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -6995,7 +7305,6 @@ int TestWeave(void)
 
 int TestExtDIConfig(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7029,7 +7338,6 @@ int TestExtDIConfig(void)
 
 int TestArcWeldTrace(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7219,7 +7527,6 @@ int WeldparamChange(FRRobot* robot)
 
 int TestCustomWeaveSetPara()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7288,7 +7595,6 @@ int TestCustomWeaveSetPara()
 
 int TestLaserWeld()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7325,15 +7631,11 @@ int TestLaserWeld()
     }
     robot.Sleep(1000);
 
+    DescPose desc_pos1 = {441.901, 416.508, -51.979, -179.234, 0.718, -115.305};
 
-    DescPose desc_pos1 = { 441.901, 416.508, -51.979, -179.234, 0.718, -115.305 };
-    JointPos jointPos1 = { -146.22, -60.551, 104.859, -135.317, -90.289, 59.088 };
+    DescPose desc_pos2 = {441.901, 615.317, -51.979, -179.234, 0.718, -115.305};
 
-    DescPose desc_pos2 = { 441.901, 615.317, -51.979, -179.234, 0.718, -115.305 };
-    JointPos jointPos2 = { -133.22, -44.193, 74.934, -121.661, -90.509, 72.087 };
-
-    DescPose desc_safe = { 439.754, 527.356, -4.026, -179.234, 0.719, -115.306 };
-    JointPos jointSafe = { -138.179, -55.975, 88.096, -123.081, -90.426, 67.129 };
+    DescPose desc_safe = {439.754, 527.356, -4.026, -179.234, 0.719, -115.306};
 
     ExaxisPos exaxis(0.0, 0.0, 0.0, 0.0);
     DescPose offset(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
@@ -7376,7 +7678,6 @@ int TestLaserWeld()
 
 int TestWeldSetParam()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7479,6 +7780,7 @@ int TestWeldSetParam()
     robot.Sleep(1000);
     robot.CloseRPC();
     robot.Sleep(1000);
+    return 0;
 }
 
 int TestWeldFeedback()
@@ -7533,14 +7835,16 @@ int TestWeldFeedback()
     robot.Sleep(1000);
     robot.CloseRPC();
     robot.Sleep(1000);
+    return 0;
 }
 
+#ifdef _MSC_VER
 #pragma endregion
 #pragma region 其他接口
+#endif
 
 int TestSSHMd5(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7551,12 +7855,8 @@ int TestSSHMd5(void)
     }
     robot.SetReConnectParam(true, 30000, 500);
     char file_path[256] = "/fruser/test.lua";
-    char md5[256] = { 0 };
-    uint8_t emerg_state = 0;
-    uint8_t si0_state = 0;
-    uint8_t si1_state = 0;
-    int sdk_com_state = 0;
-    char ssh_keygen[1024] = { 0 };
+    char md5[256] = {0};
+    char ssh_keygen[1024] = {0};
     int retval = robot.GetSSHKeygen(ssh_keygen);
     printf("GetSSHKeygen retval is: %d\n", retval);
     printf("ssh key is: %s \n", ssh_keygen);
@@ -7576,7 +7876,6 @@ int TestSSHMd5(void)
 
 int TestRealtimePeriod(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7598,7 +7897,6 @@ int TestRealtimePeriod(void)
 
 int TestUpgrade(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(3);
@@ -7622,7 +7920,6 @@ int TestUpgrade(void)
 
 int TestPointTable(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7649,7 +7946,6 @@ int TestPointTable(void)
 
 int TestDownLoadRobotData(void)
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7671,7 +7967,6 @@ int TestDownLoadRobotData(void)
 
 int TestFirmWareUpgrade()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7711,7 +8006,6 @@ int TestFirmWareUpgrade()
 
 int TestRobotStopOnComDisc()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7743,7 +8037,6 @@ int TestRobotStopOnComDisc()
 
 int TestSendUDPFrame()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7790,7 +8083,6 @@ int TestSendUDPFrame()
 
 int TestUserLedColor()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7817,7 +8109,6 @@ int TestUserLedColor()
 
 int TestDataPackageUpgrade()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7842,11 +8133,12 @@ int TestDataPackageUpgrade()
     return 0;
 }
 
+#ifdef _MSC_VER
 #pragma endregion
+#endif
 
 int TestStable()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7872,6 +8164,7 @@ int TestStable()
 
     robot.CloseRPC();
     robot.Sleep(1000000);
+    return 0;
 }
 
 
@@ -7881,7 +8174,6 @@ int TestStable()
  */
 int TestSendModeTcp()
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot(true);
     int rtn = 0;
     robot.LoggerInit();
@@ -7913,7 +8205,6 @@ int TestSendModeTcp()
 
 int main2() 
 {
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot(false);
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7942,9 +8233,6 @@ int main2()
 
 int main()
 {
-    TestDataPackageUpgrade();
-    return 0;
-    ROBOT_STATE_PKG pkg = {};
     FRRobot robot;
     robot.LoggerInit();
     robot.SetLoggerLevel(1);
@@ -7955,59 +8243,42 @@ int main()
         return -1;
     }
 
-    //rtn = robot.DataPackageUpgrade("D://zUP/fr_user_data.tar.gz", 1, "12345678");
-    //printf("DataPackageUpgrade rtn %d\n", rtn);
-    //int percent = 0;
-    //if (rtn == 0)
-    //{
-    //    while (percent != 100)
-    //    {
-    //        robot.GetDataPackageUpgradeProgress(percent);
-    //        printf("GetDataPackageUpgradeProgress percent %d\n", percent);
-    //        robot.Sleep(100);
-    //    }
-    //}
+    for (int i = 0; i < 6; i++)
+    {
+        printf("\ntest times  %d\n", i);
+        robot.DragTeachSwitch(1);
+        auto now = std::chrono::system_clock::now();
+        std::time_t t = std::chrono::system_clock::to_time_t(now);
+        tm* local = std::localtime(&t);
 
-    //int main, sub;
-    //robot.GetRobotErrorCode(&main, &sub);
-    //printf("robot main code is %d, subcode is %d\n", main, sub);
+        printf("drag time %02d:%02d:%02d     ", local->tm_hour,   local->tm_min, local->tm_sec);
 
-    rtn = robot.RobotEnable(1);
-    printf("robot enable rtn is %d\n", rtn);
+        robot.Sleep(1000);
 
-    //JointPos j1(-72.561, -38.933, 92.047, -143.101, -90.000, 17.439);
-    //JointPos j2(-100.211, -44.358, 105.565, -151.192, -90.007, -10.211);
+        while (true)
+        {
+            ROBOT_STATE_PKG pkg = {};
+            robot.GetRobotRealTimeState(&pkg);
+            if (pkg.robot_mode != 2)
+            {
+                auto now = std::chrono::system_clock::now();
+                std::time_t t = std::chrono::system_clock::to_time_t(now);
+                tm* local = std::localtime(&t);
 
-    //DescPose desc_pos1(-300.008, 599.999, -199.999, -0.013, -0.004, 0.000);
-    //DescPose desc_pos2(-0.004, 599.977, -200.038, -0.017, -0.004, 0.000);
+                printf("to      %02d:%02d:%02d\n", local->tm_hour, local->tm_min, local->tm_sec);
 
-    //DescPose offset_pos(0, 0, 0, 0, 0, 0);
-    //ExaxisPos epos(0, 0, 0, 0);
-    //int tool = 1;
-    //int user = 0;
-    //float vel = 100.0;
-    //float acc = 100.0;
-    //float ovl = 100.0;
-    //float oacc = 100.0;
-    //float blendT = -1.0;
-    //float blendR = -1.0;
-    //uint8_t flag = 0;
-    //uint8_t search = 0;
-    //int blendMode = 0;
-    //int velAccMode = 0;
-    //robot.SetSpeed(5);
-    //
-    //rtn = robot.WeaveSetPara(0, 10, 1.000000, 0, 2.000000, 0.000000, 0.000000, 0, 50, 80, 0, 1, 0.000000, 0.000000, 20, 15);
-    //cout << "rtn is: " << rtn << endl;
-    //rtn = robot.MoveJ(&j1, &desc_pos1, tool, user, vel, acc, ovl, &epos, blendT, flag, &offset_pos);
-    //printf("movej errcode:%d\n", rtn);
-    //robot.WeaveStart(0);
-    //rtn = robot.MoveL(&j2, &desc_pos2, tool, user, vel, acc, ovl, blendR, blendMode, &epos, search, flag, &offset_pos, oacc, velAccMode);
-    //printf("movel errcode:%d\n", rtn);
-    //robot.WeaveEnd(0);
+                break;
+            }
+            robot.Sleep(20);
+        }
 
-    robot.Sleep(1000);
+        robot.Sleep(2000);
+    }
+
+    
+
     robot.CloseRPC();
-    robot.Sleep(1000);
+    robot.Sleep(100);
+    
     return 0;
 }

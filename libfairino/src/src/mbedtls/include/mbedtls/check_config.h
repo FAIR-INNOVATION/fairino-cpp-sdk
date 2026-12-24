@@ -1,3 +1,10 @@
+/*
+ * Modifications made by FAIRINO duanqiong
+ * Date: 2026-11-30
+ * Purpose: Suppress preprocessor #warning message to clean up build log.
+ * Scope: Minor build adaptation only, no functional changes to cryptographic/TLS logic.
+ */
+ 
 /**
  * \file check_config.h
  *
@@ -21,9 +28,9 @@
 /* *INDENT-OFF* */
 
 #if !defined(MBEDTLS_CONFIG_IS_FINALIZED)
-//#warning "Do not include mbedtls/check_config.h manually! " \
-//         "This may cause spurious errors. " \
-//         "It is included automatically at the right point since Mbed TLS 3.0."
+/*#warning "Do not include mbedtls/check_config.h manually! " \
+         "This may cause spurious errors. " \
+         "It is included automatically at the right point since Mbed TLS 3.0."*/
 #endif /* !MBEDTLS_CONFIG_IS_FINALIZED */
 
 /*
@@ -853,8 +860,8 @@
       defined(MBEDTLS_KEY_EXCHANGE_RSA_PSK_ENABLED) ||                      \
       defined(MBEDTLS_KEY_EXCHANGE_ECDHE_PSK_ENABLED) ||                    \
       defined(MBEDTLS_KEY_EXCHANGE_ECJPAKE_ENABLED) )
-//#error "One or more versions of the TLS protocol are enabled " \
-//        "but no key exchange methods defined with MBEDTLS_KEY_EXCHANGE_xxxx"
+/*#error "One or more versions of the TLS protocol are enabled " \
+        "but no key exchange methods defined with MBEDTLS_KEY_EXCHANGE_xxxx"*/
 #endif
 
 #if defined(MBEDTLS_SSL_EARLY_DATA) && \

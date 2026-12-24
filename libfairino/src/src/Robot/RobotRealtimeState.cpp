@@ -5,7 +5,7 @@
 /**
  * @brief 配置近期人状态反馈
  * @param [in] states 可配置状态列表
- * @param [in] period 状态反馈周期
+ * @param [in] period 状态反馈周期[4-1000]ms
  * @return 错误码
  */
 errno_t FRRobot::SetRobotRealtimeStateConfig(std::vector<RobotState> states, int period)

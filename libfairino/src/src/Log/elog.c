@@ -150,6 +150,9 @@ static const char *color_output_info[] = {
 };
 #endif /* ELOG_COLOR_ENABLE */
 
+static bool enable_buffer_output = false;
+static bool enable_async_output = false;
+
 static bool get_fmt_enabled(uint8_t level, size_t set);
 static void elog_set_filter_tag_lvl_default(void);
 

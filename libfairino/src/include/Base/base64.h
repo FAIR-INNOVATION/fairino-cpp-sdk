@@ -213,6 +213,9 @@ public:
 
 		__end: ;
 
+		(void)_St;
+    	(void)_Endl;
+
 		return (_First);
 
 	}

@@ -135,6 +135,7 @@ unsigned
 XmlRpcServer::handleEvent(unsigned mask)
 {
   acceptConnection();
+  (void)mask;
   return XmlRpcDispatch::ReadableEvent;		// Continue to monitor this fd
 }
 
@@ -212,6 +213,7 @@ public:
   void execute(XmlRpcValue& params, XmlRpcValue& result)
   {
     _server->listMethods(result);
+    (void)params;
   }
 
   std::string help() { return std::string("List all methods available on a server as an array of strings"); }

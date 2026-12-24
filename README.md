@@ -6,4 +6,4 @@ The libfairino directory contains the C++ SDK source files. Under the linux dire
 
 Documentation
 ----------------
-Please check [C++ SDK](https://fair-documentation.readthedocs.io/en/latest/SDKManual/cpp_intro.html)。
+Please check [C++ SDK](https://fairino-doc-en.readthedocs.io/latest/SDKManual/cpp_intro.html)。

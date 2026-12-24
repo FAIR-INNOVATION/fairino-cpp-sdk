@@ -16,7 +16,7 @@
 class FR_LIB_CNDE_EXPORT FRCNDEClient
 {
 public:
-	FRCNDEClient(std::shared_ptr<ROBOT_STATE_PKG> pkg, int* comErr);
+	FRCNDEClient(std::shared_ptr<ROBOT_STATE_PKG> pkg, int* comErr, std::shared_ptr<std::mutex> mutex);
 	~FRCNDEClient();
 
 	int Connect(std::string IP, int port);
@@ -51,7 +51,7 @@ private:
 	bool robotStateRunFlag = false;
 	std::shared_ptr <FRTcpClient> rtClient;
 	std::shared_ptr<ROBOT_STATE_PKG> robotStatePkg;
-
+	std::shared_ptr<std::mutex> robotStateMutex;
 	int robotStatePeriod = 8;
 	uint8_t sendCount = 0;
 	int* sockComErr = nullptr;

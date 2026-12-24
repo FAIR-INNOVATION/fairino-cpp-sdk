@@ -1,4 +1,12 @@
 #
+# Modifications made by FAIRINO duanqiong
+# Date: 2026-11-30
+# Purpose: Add default CMake build options for SDK integration.
+# Scope: Minor build adaptation only, no functional changes to cryptographic/TLS logic.
+#
+
+
+#
 # CMake build system design considerations:
 #
 # - Include directories:

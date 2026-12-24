@@ -18,11 +18,12 @@
 
 using namespace std;
 
-FRCNDEClient::FRCNDEClient(std::shared_ptr<ROBOT_STATE_PKG> pkg, int* comErr)
+FRCNDEClient::FRCNDEClient(std::shared_ptr<ROBOT_STATE_PKG> pkg, int* comErr, std::shared_ptr<std::mutex> mutex)
 {
 	robotStatePkg = pkg;
 	rtClient = std::make_shared<FRTcpClient>("192.168.58.2", 20005);
     sockComErr = comErr;
+    robotStateMutex = mutex;
     InitAllStates();
 }
 
@@ -98,9 +99,6 @@ void FRCNDEClient::RecvRobotStateThread()
         std::lock_guard<std::mutex> lock(recvCNDEPkgMutex);
 
         int recvLen = rtClient->RecvCNDEPkg(pkgBuf);
-        //std::cout << "recv pkg time is " << std::chrono::duration_cast<std::chrono::milliseconds>(
-        //    std::chrono::system_clock::now().time_since_epoch()
-        //).count() << std::endl;
 
         if (recvLen < 0)
         {   
@@ -114,27 +112,26 @@ void FRCNDEClient::RecvRobotStateThread()
         }
         else
         {
+            ROBOT_STATE_PKG tmpStatePkg = {};
             pkg.Clear();
             std::vector<char> frame(pkgBuf, pkgBuf + recvLen);
-            int rtn = FrameToCNDEPkg(frame, pkg);
-            //printf("pkg length is %d\n", pkg.len);
+            FrameToCNDEPkg(frame, pkg);
             memset(pkgBuf, 0, CNDE_MAX_PKG_SIZE);
             int statePtrIndex = 0;
             switch (pkg.type)
             {
                 case CNDE_FRAME_TYPE_OUTPUT_STATE:
                 {
-                    //printf("type CNDE_FRAME_TYPE_OUTPUT_STATE\n");
                     for (auto type : configStates)
                     {
                         if (get<3>(allStates[type]) == get<2>(allStates[type]))//数据类型相同，直接对应
                         {
-                            memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
+                            memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
                             statePtrIndex += GetConfigTypeSize(get<3>(allStates[type]));
                         }
                         else if (GetConfigTypeSize(get<3>(allStates[type])) == GetConfigTypeSize(get<2>(allStates[type])))//数据长度相同，直接对应
                         {
-                            memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
+                            memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
                             statePtrIndex += GetConfigTypeSize(get<3>(allStates[type]));
                         }
                         else if(get<3>(allStates[type]) == "UINT8")
@@ -145,7 +142,7 @@ void FRCNDEClient::RecvRobotStateThread()
                                 memcpy(&cndeValue, pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
 
                                 int tmpValue = cndeValue;
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, sizeof(int));
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, sizeof(int));
                             }
                             statePtrIndex += GetConfigTypeSize(get<3>(allStates[type]));
                         }
@@ -157,7 +154,7 @@ void FRCNDEClient::RecvRobotStateThread()
                                 memcpy(&cndeValue, pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
 
                                 uint8_t tmpValue = cndeValue;
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, sizeof(uint8_t));
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, sizeof(uint8_t));
                             }
                             else if (get<2>(allStates[type]) == "UINT16")
                             {
@@ -165,7 +162,7 @@ void FRCNDEClient::RecvRobotStateThread()
                                 memcpy(&cndeValue, pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
 
                                 uint16_t tmpValue = cndeValue;
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, sizeof(uint16_t));
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, sizeof(uint16_t));
                             }
                             else if (get<2>(allStates[type]) == "UINT32")
                             {
@@ -173,7 +170,7 @@ void FRCNDEClient::RecvRobotStateThread()
                                 memcpy(&cndeValue, pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
 
                                 uint32_t tmpValue = cndeValue;
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, sizeof(uint32_t));
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, sizeof(uint32_t));
                             }
                             else if (get<2>(allStates[type]) == "INT8")
                             {
@@ -181,7 +178,7 @@ void FRCNDEClient::RecvRobotStateThread()
                                 memcpy(&cndeValue, pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
 
                                 int8_t tmpValue = cndeValue;
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, sizeof(uint32_t));
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, sizeof(uint32_t));
                             }
 
                             statePtrIndex += GetConfigTypeSize(get<3>(allStates[type]));
@@ -194,7 +191,7 @@ void FRCNDEClient::RecvRobotStateThread()
                                 memcpy(&cndeValue, pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
 
                                 int tmpValue = cndeValue;
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, sizeof(int));  
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, sizeof(int));  
                             }
                             statePtrIndex += GetConfigTypeSize(get<3>(allStates[type]));
                         }
@@ -206,7 +203,7 @@ void FRCNDEClient::RecvRobotStateThread()
                                 memcpy(&cndeValue, pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
 
                                 float tmpValue = static_cast<float>(cndeValue);
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, sizeof(float));
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, sizeof(float));
                             }
                             else if (get<2>(allStates[type]) == "UINT16") //AI、AO。0-100.0   0-4095
                             {
@@ -214,7 +211,7 @@ void FRCNDEClient::RecvRobotStateThread()
                                 memcpy(&cndeValue, pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
 
                                 uint16_t tmpValue = static_cast<uint16_t>(cndeValue);
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, sizeof(uint16_t));  
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, sizeof(uint16_t));  
                             }
                             statePtrIndex += GetConfigTypeSize(get<3>(allStates[type]));
                         }
@@ -245,19 +242,19 @@ void FRCNDEClient::RecvRobotStateThread()
                                     }
                                 }
 
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, GetConfigTypeSize(get<2>(allStates[type])));
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, GetConfigTypeSize(get<2>(allStates[type])));
                             }
                             else if (get<2>(allStates[type]).find("UINT16,UINT8,UINT8,UINT8,UINT8,UINT8,UINT6") != std::string::npos)  //机器人时间戳，特殊处理一下
                             {                                      
                                 int robotTime[7] = { 0 };
                                 memcpy(robotTime, pkg.data.data() + statePtrIndex, GetConfigTypeSize(get<3>(allStates[type])));
-                                robotStatePkg->robotTime.year = robotTime[0];
-                                robotStatePkg->robotTime.mouth = robotTime[1];
-                                robotStatePkg->robotTime.day = robotTime[2];
-                                robotStatePkg->robotTime.hour = robotTime[3];
-                                robotStatePkg->robotTime.minute = robotTime[4];
-                                robotStatePkg->robotTime.second = robotTime[5];
-                                robotStatePkg->robotTime.millisecond = robotTime[6];
+                                tmpStatePkg.robotTime.year = robotTime[0];
+                                tmpStatePkg.robotTime.mouth = robotTime[1];
+                                tmpStatePkg.robotTime.day = robotTime[2];
+                                tmpStatePkg.robotTime.hour = robotTime[3];
+                                tmpStatePkg.robotTime.minute = robotTime[4];
+                                tmpStatePkg.robotTime.second = robotTime[5];
+                                tmpStatePkg.robotTime.millisecond = robotTime[6];
                             }
 
                             statePtrIndex += GetConfigTypeSize(get<3>(allStates[type]));   
@@ -272,7 +269,7 @@ void FRCNDEClient::RecvRobotStateThread()
                                 uint16_t tmpValue[2] = { 0 };
                                 tmpValue[0] = static_cast<uint16_t>(cndeValue[0]);
                                 tmpValue[1] = static_cast<uint16_t>(cndeValue[1]);
-                                memcpy(reinterpret_cast<char*>(robotStatePkg.get()) + get<1>(allStates[type]), &tmpValue, GetConfigTypeSize(get<2>(allStates[type])));
+                                memcpy(reinterpret_cast<char*>(&tmpStatePkg) + get<1>(allStates[type]), &tmpValue, GetConfigTypeSize(get<2>(allStates[type])));
                             }
                             statePtrIndex += GetConfigTypeSize(get<3>(allStates[type]));
                         }
@@ -282,6 +279,9 @@ void FRCNDEClient::RecvRobotStateThread()
                             logger_error("Robot cnde state type error. %s %s", get<1>(allStates[type]), get<3>(allStates[type]));
                         }
                     }
+                    
+                    std::lock_guard<std::mutex> lock(*robotStateMutex);
+                    memcpy(robotStatePkg.get(), &tmpStatePkg, sizeof(ROBOT_STATE_PKG));
                     break;
                 }
 
@@ -290,7 +290,6 @@ void FRCNDEClient::RecvRobotStateThread()
             }
         }
     }
-    rtClient->Close();
 }
 
 
@@ -353,7 +352,7 @@ int FRCNDEClient::SendCNDEOutputConfig()
         {
             pkg.Clear();
             std::vector<char> frame(pkgBuf, pkgBuf + recvLen);
-            int rtn = FrameToCNDEPkg(frame, pkg);
+            FrameToCNDEPkg(frame, pkg);
             memset(pkgBuf, 0, CNDE_MAX_PKG_SIZE);
             switch (pkg.type)
             {
@@ -432,7 +431,7 @@ int FRCNDEClient::SetCNDEStart()
         {
             pkg.Clear();
             std::vector<char> frame(pkgBuf, pkgBuf + recvLen);
-            int rtn = FrameToCNDEPkg(frame, pkg);
+            FrameToCNDEPkg(frame, pkg);
             memset(pkgBuf, 0, CNDE_MAX_PKG_SIZE);
             switch (pkg.type)
             {
@@ -496,7 +495,7 @@ int FRCNDEClient::SetCNDEStop()
         {
             pkg.Clear();
             std::vector<char> frame(pkgBuf, pkgBuf + recvLen);
-            int rtn = FrameToCNDEPkg(frame, pkg);
+            FrameToCNDEPkg(frame, pkg);
             memset(pkgBuf, 0, CNDE_MAX_PKG_SIZE);
             switch (pkg.type)
             {

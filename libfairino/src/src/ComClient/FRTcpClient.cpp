@@ -111,11 +111,6 @@ int FRTcpClient::ReConnect()
         if (connRtn != 0)
         {
             logger_error("TCPClient pord %d reconnect to Robot fail %d/%d, error code is %d", robotPort, i, maxConnTimes, connRtn);
-//#ifdef WIN32
-//            std::this_thread::sleep_for(std::chrono::milliseconds(timeOut));  //设置不同的延时时间，用于凑1s一次连接
-//#else
-//            std::this_thread::sleep_for(std::chrono::milliseconds(timeOut));  //设置不同的延时时间，用于凑1s一次连接
-//#endif
             continue;
         }
         else
@@ -131,8 +126,8 @@ int FRTcpClient::ReConnect()
 int FRTcpClient::SetTimeOut(int timeout)
 {
 #ifdef WIN32
-    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, (char*)&timeOut, sizeof(int));
-    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeOut, sizeof(int));
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, (char*)&timeout, sizeof(int));
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, (char*)&timeout, sizeof(int));
     int bKeepAlive = TRUE;
     int nRet = setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, (char*)&bKeepAlive, sizeof(bKeepAlive));
     if (nRet == SOCKET_ERROR)
@@ -159,8 +154,8 @@ int FRTcpClient::SetTimeOut(int timeout)
     int syncnt = 2;
     setsockopt(fd, IPPROTO_TCP, TCP_SYNCNT, &syncnt, sizeof(syncnt));        //这玩意不会用
     struct timeval tv;
-    tv.tv_sec = timeOut / 1000;
-    tv.tv_usec = timeOut % 1000 * 1000;
+    tv.tv_sec = timeout / 1000;
+    tv.tv_usec = timeout % 1000 * 1000;
     setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, (const char*)&tv, sizeof tv);
     setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, (const char*)&tv, sizeof tv);
 
